@@ -11,22 +11,16 @@ import { appMenuShortcutHint } from './app-menu-shortcut-hint'
 import { labeledAppMenuRole } from './labeled-app-menu-role'
 import { sendAppMenuPasteRequest } from '../window/editing/app-menu-paste-request'
 import { createAppWindowMenu, type AppWindowMenuState } from './app-menu-window'
+import {
+  createAppMenuAppearanceSubmenu,
+  getNextDefaultOnAppearanceSettingValue,
+  type AppearanceMenuKey,
+  type AppearanceMenuState
+} from './app-menu-appearance'
 
 const CHECK_FOR_UPDATES_ID = 'check-for-updates'
 
-export type AppearanceMenuState = {
-  showTasksButton: boolean
-  showAutomationsButton: boolean
-  showMobileButton: boolean
-  showTitlebarAppName: boolean
-  statusBarVisible: boolean
-}
-
-export type AppearanceMenuKey = keyof AppearanceMenuState
-
-export function getNextDefaultOnAppearanceSettingValue(current: boolean | undefined): boolean {
-  return !(current !== false)
-}
+export { getNextDefaultOnAppearanceSettingValue, type AppearanceMenuKey, type AppearanceMenuState }
 
 type RegisterAppMenuOptions = AppMenuQuitHandlers & {
   onOpenSettings: () => void
@@ -43,6 +37,8 @@ type RegisterAppMenuOptions = AppMenuQuitHandlers & {
   onToggleRightSidebar: () => void
   onToggleAppearance: (key: AppearanceMenuKey) => void
   getAppearanceState: () => AppearanceMenuState
+  onToggleBroadcastMode?: () => void
+  getBroadcastModeEnabled?: () => boolean
   getWindowMenuState?: () => AppWindowMenuState
   getKeybindings?: () => KeybindingOverrides | undefined
   toggleFocusedPageDevTools?: (
@@ -185,58 +181,13 @@ function buildAndApplyMenu(options: RegisterAppMenuOptions): void {
     ]
   }
 
-  // Electron menus are not reactive; rebuild after appearance settings change.
-  const appearanceSubmenu: Electron.MenuItemConstructorOptions = {
-    label: translateMain('menu.appearance', 'Appearance'),
-    submenu: [
-      {
-        // Display hints only: native accelerators bypass markdown bold handling and renderer-owned sidebar state.
-        ...shortcutHint(
-          translateMain('menu.toggleLeftSidebar', 'Toggle Left Sidebar'),
-          'sidebar.left.toggle'
-        ),
-        click: () => onToggleLeftSidebar()
-      },
-      {
-        ...shortcutHint(
-          translateMain('menu.toggleRightSidebar', 'Toggle Right Sidebar'),
-          'sidebar.right.toggle'
-        ),
-        click: () => onToggleRightSidebar()
-      },
-      {
-        label: translateMain('menu.showStatusBar', 'Show Status Bar'),
-        type: 'checkbox',
-        checked: appearance.statusBarVisible,
-        click: () => onToggleAppearance('statusBarVisible')
-      },
-      { type: 'separator' },
-      {
-        label: translateMain('menu.showTasksButton', 'Show Tasks Button'),
-        type: 'checkbox',
-        checked: appearance.showTasksButton,
-        click: () => onToggleAppearance('showTasksButton')
-      },
-      {
-        label: translateMain('menu.showAutomationsButton', 'Show Automations Button'),
-        type: 'checkbox',
-        checked: appearance.showAutomationsButton,
-        click: () => onToggleAppearance('showAutomationsButton')
-      },
-      {
-        label: translateMain('menu.showMobileButton', 'Show Orca Mobile Button'),
-        type: 'checkbox',
-        checked: appearance.showMobileButton,
-        click: () => onToggleAppearance('showMobileButton')
-      },
-      {
-        label: translateMain('menu.showTitlebarAppName', 'Show Titlebar App Name'),
-        type: 'checkbox',
-        checked: appearance.showTitlebarAppName,
-        click: () => onToggleAppearance('showTitlebarAppName')
-      }
-    ]
-  }
+  const appearanceSubmenu = createAppMenuAppearanceSubmenu({
+    appearance,
+    shortcutHint,
+    onToggleLeftSidebar,
+    onToggleRightSidebar,
+    onToggleAppearance
+  })
 
   const viewMenu: Electron.MenuItemConstructorOptions = {
     label: translateMain('menu.view', 'View'),
@@ -270,6 +221,16 @@ function buildAndApplyMenu(options: RegisterAppMenuOptions): void {
       },
       { type: 'separator' },
       labeledAppMenuRole('togglefullscreen', 'menu.toggleFullScreen', 'Toggle Full Screen'),
+      { type: 'separator' },
+      {
+        ...shortcutHint(
+          translateMain('menu.broadcastMode', 'Broadcast Mode'),
+          'view.toggleBroadcastMode'
+        ),
+        type: 'checkbox',
+        checked: options.getBroadcastModeEnabled?.() ?? false,
+        click: () => options.onToggleBroadcastMode?.()
+      },
       { type: 'separator' },
       appearanceSubmenu
     ]

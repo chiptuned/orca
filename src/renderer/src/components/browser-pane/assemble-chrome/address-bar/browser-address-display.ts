@@ -1,4 +1,6 @@
 import { isEligibleLocalCertificateHost } from '../../../../../../shared/browser/navigation/browser-url'
+import type { BroadcastMatcher } from '../../../../../../shared/broadcast-mode/broadcast-mode-types'
+import { redactUrlForDisplay } from '../../../../../../shared/broadcast-mode/broadcast-redactor'
 
 export type UnfocusedBrowserAddressParts = {
   host: string
@@ -38,5 +40,25 @@ export function splitUnfocusedBrowserAddress(value: string): UnfocusedBrowserAdd
   return {
     host: parsed.host,
     rest: `${pathname}${parsed.search}${parsed.hash}`
+  }
+}
+
+export function getDisplayBrowserAddress(
+  value: string,
+  isEditing: boolean,
+  matcher: BroadcastMatcher
+): { displayedValue: string; unfocusedAddress: UnfocusedBrowserAddressParts | null } {
+  const masked = !isEditing && matcher.settings.enabled
+  const displayedValue = masked ? redactUrlForDisplay(value, matcher) : value
+  const parts = !isEditing ? splitUnfocusedBrowserAddress(value) : null
+  return {
+    displayedValue,
+    unfocusedAddress:
+      parts && masked
+        ? {
+            host: matcher.redactText(parts.host, 'bullets'),
+            rest: matcher.redactText(parts.rest, 'bullets')
+          }
+        : parts
   }
 }

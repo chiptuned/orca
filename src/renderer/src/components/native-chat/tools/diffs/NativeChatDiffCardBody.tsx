@@ -1,8 +1,11 @@
-import { useEffect, useMemo } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import type { PostRenderPhase } from '@pierre/diffs'
 import { FileDiff, WorkerPoolContext, type FileDiffOptions } from '@pierre/diffs/react'
 import { useTranslate } from '@/i18n/use-translate'
 import type { NativeChatEditFile } from '../../../../../../shared/native-chat/tools/native-chat-edit-model'
+import { BroadcastHiddenBlock } from '@/components/broadcast-mode/BroadcastHiddenBlock'
+import { useBroadcastModeSettings } from '@/components/broadcast-mode/broadcast-mode-runtime'
+import { isSensitiveFilePath } from '../../../../../../shared/broadcast-mode/broadcast-redactor'
 import { NativeChatDiffView } from './NativeChatDiffView'
 import { nativeChatEditFileDiff } from './native-chat-edit-file-diff'
 import {
@@ -77,6 +80,15 @@ export default function NativeChatDiffCardBody({
   file: NativeChatEditFile
 }): React.JSX.Element | null {
   // A highlighter that cannot load (a stale or offline web client) would never draw the rows.
+  const broadcastSettings = useBroadcastModeSettings()
+  const [revealedForSession, setRevealedForSession] = useState(false)
+  const [prevBroadcastEnabled, setPrevBroadcastEnabled] = useState(broadcastSettings.enabled)
+  if (prevBroadcastEnabled !== broadcastSettings.enabled) {
+    setPrevBroadcastEnabled(broadcastSettings.enabled)
+    if (!broadcastSettings.enabled && revealedForSession) {
+      setRevealedForSession(false)
+    }
+  }
   const highlighterFailed = useNativeChatDiffHighlighterFailed()
   const converted = nativeChatEditFileDiff(file)
   const highlighterReady = useNativeChatDiffHighlighterReady()
@@ -97,7 +109,27 @@ export default function NativeChatDiffCardBody({
   if (!converted) {
     return null
   }
-  if (!ready) {
+  if (
+    broadcastSettings.enabled &&
+    broadcastSettings.shieldSensitiveFiles &&
+    !revealedForSession &&
+    isSensitiveFilePath(file.path)
+  ) {
+    return (
+      <div className="ml-6 mt-1">
+        <BroadcastHiddenBlock
+          compact
+          label={t(
+            'broadcastMode.diff.sensitiveFileHidden',
+            'Sensitive file diff hidden in Broadcast Mode'
+          )}
+          canReveal
+          onRevealOnce={() => setRevealedForSession(true)}
+        />
+      </div>
+    )
+  }
+  if (broadcastSettings.enabled || !ready) {
     return (
       <div className="ml-6 mt-1 max-h-72 overflow-auto scrollbar-sleek">
         <NativeChatDiffView

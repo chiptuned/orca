@@ -13,6 +13,7 @@ import { openAppHttpLinkFromAnchor } from '@/lib/browser/navigation/app-http-lin
 import { AccountProvider } from '../account-provider'
 import { ACCOUNTS_SECTION_IDS, getAccountsGrokSearchEntries } from '../accounts-search'
 import { appStoreActions } from '@/store/actions'
+import { BroadcastRedactedText } from '@/components/broadcast-mode/BroadcastRedactedText'
 const GROK_CLI_DOCS_URL = 'https://docs.x.ai/build/overview'
 
 export function GrokAccountsSection(): React.JSX.Element {
@@ -114,8 +115,12 @@ export function GrokAccountsSection(): React.JSX.Element {
           ) : signedIn ? (
             <>
               <p className="truncate text-xs font-medium">
-                {status?.email ??
-                  t('auto.components.settings.GrokAccountsSection.b2c3d4e5f6', 'Signed in')}
+                <BroadcastRedactedText
+                  text={
+                    status?.email ??
+                    t('auto.components.settings.GrokAccountsSection.b2c3d4e5f6', 'Signed in')
+                  }
+                />
               </p>
               <p className="text-xs text-muted-foreground">
                 {tokenFresh

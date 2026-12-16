@@ -19,6 +19,8 @@ import {
   warmNativeChatDiffCard
 } from './native-chat-diff-card-body-preload'
 import { NativeChatDiffView } from './NativeChatDiffView'
+import { BroadcastRedactedText } from '@/components/broadcast-mode/BroadcastRedactedText'
+import { useBroadcastTextRedactor } from '@/components/broadcast-mode/broadcast-mode-runtime'
 
 function VerbIcon({ kind }: { kind: NativeChatEditFile['changeKind'] }): React.JSX.Element {
   const className = 'size-3.5 shrink-0 text-chat-foreground-faint'
@@ -47,6 +49,7 @@ export function NativeChatDiffCard({
   initialOpen?: boolean
 }): React.JSX.Element {
   const t = useTranslate()
+  const redactText = useBroadcastTextRedactor()
   const { open: expanded, setOpen: setExpanded } = useNativeChatDisclosure(
     disclosureKey,
     initialOpen
@@ -89,12 +92,12 @@ export function NativeChatDiffCard({
               <>
                 <span
                   className="min-w-0 truncate text-chat-foreground-faint line-through"
-                  title={file.oldPath}
+                  title={redactText(file.oldPath)}
                   aria-hidden="true"
                 >
-                  {nativeChatEditFileBaseName(file.oldPath)}
+                  <BroadcastRedactedText text={nativeChatEditFileBaseName(file.oldPath)} />
                 </span>
-                <span className="sr-only">{file.oldPath}</span>
+                <span className="sr-only">{redactText(file.oldPath)}</span>
                 <span className="shrink-0 text-chat-foreground-faint">→</span>
               </>
             ) : null}

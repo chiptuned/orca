@@ -13,6 +13,7 @@ import { SearchableSetting } from '../../section-layout/SearchableSetting'
 import { openAppHttpLinkFromAnchor } from '@/lib/browser/navigation/app-http-link-open'
 import { AccountProvider } from '../account-provider'
 import { ACCOUNTS_SECTION_IDS } from '../accounts-search'
+import { BroadcastRedactedText } from '@/components/broadcast-mode/BroadcastRedactedText'
 import { appStoreActions } from '@/store/actions'
 
 const CURSOR_USAGE_DASHBOARD_URL = 'https://cursor.com/dashboard/spending'
@@ -158,9 +159,13 @@ export function CursorAccountsSection(): React.JSX.Element {
           ) : signedIn ? (
             <>
               <p className="truncate text-xs font-medium">
-                {status?.email ??
-                  status?.displayName ??
-                  t('auto.components.settings.CursorAccountsSection.signedIn', 'Signed in')}
+                <BroadcastRedactedText
+                  text={
+                    status?.email ??
+                    status?.displayName ??
+                    t('auto.components.settings.CursorAccountsSection.signedIn', 'Signed in')
+                  }
+                />
               </p>
               <p className="text-xs text-muted-foreground">
                 {tokenFresh

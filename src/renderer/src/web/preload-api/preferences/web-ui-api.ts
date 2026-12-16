@@ -226,6 +226,7 @@ export function createWebUiApi(): WebUiApi {
     onToggleQuickOpen: () => noopUnsubscribe,
     onToggleQuickCommandsMenu: () => noopUnsubscribe,
     onOpenTasks: () => noopUnsubscribe,
+    onToggleBroadcastMode: () => noopUnsubscribe,
     onOpenNewWorkspace: () => noopUnsubscribe,
     onOpenWorkspaceBoard: () => noopUnsubscribe,
     onToggleAgentDashboard: () => noopUnsubscribe,

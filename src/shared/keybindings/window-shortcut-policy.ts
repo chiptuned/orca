@@ -37,6 +37,7 @@ export type WindowShortcutAction =
   | { type: 'openNewWorkspace' }
   | { type: 'openWorkspaceBoard' }
   | { type: 'openTasks' }
+  | { type: 'toggleBroadcastMode' }
   | { type: 'toggleAgentDashboard' }
   | { type: 'switchRecentTab' }
   | { type: 'jumpToWorktreeIndex'; index: number }
@@ -234,6 +235,10 @@ export function resolveWindowShortcutAction(
     return { type: 'openTasks' }
   }
 
+  if (keybindingMatchesAction('view.toggleBroadcastMode', input, platform, keybindings, options)) {
+    return { type: 'toggleBroadcastMode' }
+  }
+
   if (keybindingMatchesAction('dashboard.toggle', input, platform, keybindings, options)) {
     return { type: 'toggleAgentDashboard' }
   }
@@ -303,6 +308,8 @@ export function getWindowShortcutActionId(action: WindowShortcutAction): Keybind
       return 'workspace.openBoard'
     case 'openTasks':
       return 'view.tasks'
+    case 'toggleBroadcastMode':
+      return 'view.toggleBroadcastMode'
     case 'toggleAgentDashboard':
       return 'dashboard.toggle'
     case 'switchRecentTab':

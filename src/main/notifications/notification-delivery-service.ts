@@ -20,6 +20,7 @@ import {
 } from '../../shared/notifications/notification-source-gate'
 import { notificationDeliveryId } from '../../shared/notifications/notification-delivery-id'
 import { unscopeSharedFolderWorkspaceKey } from '../../shared/workspace/identity/shared-folder-workspace-id'
+import { redactMainProcessText } from '../broadcast-mode/broadcast-runtime-context'
 
 type NativeNotificationReservation = {
   isCurrent: () => boolean
@@ -92,7 +93,12 @@ export function createNotificationDeliveryService(
       }
       return result
     }
-    const result = deps.deliverNative(request, options, settings)
+    const redactedOptions: ReturnType<typeof buildNotificationOptions> = {
+      ...options,
+      title: redactMainProcessText(options.title),
+      body: redactMainProcessText(options.body)
+    }
+    const result = deps.deliverNative(request, redactedOptions, settings)
     return result instanceof Promise ? result.then(recordIfDelivered) : recordIfDelivered(result)
   }
 

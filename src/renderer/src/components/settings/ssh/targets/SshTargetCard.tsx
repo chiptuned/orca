@@ -29,6 +29,7 @@ import {
 import { translate } from '@/i18n/i18n'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
+import { BroadcastRedactedText } from '@/components/broadcast-mode/BroadcastRedactedText'
 
 export const STATUS_LABELS: Record<SshConnectionStatus, string> = {
   get disconnected() {
@@ -234,11 +235,16 @@ export function SshTargetCard({
           ) : null}
           {/* Keep the separator outside monospace spans so its width stays compact. */}
           <span className="min-w-0 text-xs text-muted-foreground wrap-anywhere">
-            <span className="font-mono">{endpoint}</span>
+            <span className="font-mono">
+              <BroadcastRedactedText text={endpoint} />
+            </span>
             {keyName ? (
               <>
                 {' '}
-                <span className="px-0.5">·</span> <span className="font-mono">{keyName}</span>
+                <span className="px-0.5">·</span>{' '}
+                <span className="font-mono">
+                  <BroadcastRedactedText text={keyName} />
+                </span>
               </>
             ) : null}
           </span>
@@ -246,7 +252,9 @@ export function SshTargetCard({
         {/* Wrap host-key errors so the trailing recovery command remains reachable. */}
         {/* An unserved host's status line below says why, translated; this is its English twin. */}
         {state?.error && state.managedServer?.kind !== 'relay' ? (
-          <p className="mt-0.5 text-xs text-destructive [overflow-wrap:anywhere]">{state.error}</p>
+          <p className="mt-0.5 text-xs text-destructive [overflow-wrap:anywhere]">
+            <BroadcastRedactedText text={state.error} />
+          </p>
         ) : null}
         <SshTargetServerStatusLine target={target} state={state} onOpenDialog={setServerDialog} />
       </div>

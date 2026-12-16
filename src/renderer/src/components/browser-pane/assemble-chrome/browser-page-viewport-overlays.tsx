@@ -1,6 +1,7 @@
 import { useTranslate } from '@/i18n/use-translate'
 import {
   useCallback,
+  useEffect,
   type Dispatch,
   type MutableRefObject,
   type RefObject,
@@ -37,6 +38,9 @@ import type { BrowserTabPageState } from '../describe-page/browser-page-types'
 import type { useBrowserPageAnnotationSend } from '../annotate/delivery/use-browser-page-annotation-send'
 import type { useBrowserPageGrabAnnotations } from '../annotate/grab/use-browser-page-grab-annotations'
 import type { BrowserAnnotateToolSwitch } from '../annotate/palette/use-browser-annotate-tool-switch'
+import { BroadcastHiddenBlock } from '@/components/broadcast-mode/BroadcastHiddenBlock'
+import { useBroadcastModeSettings } from '@/components/broadcast-mode/broadcast-mode-runtime'
+import { useBroadcastTabRevealed } from '@/components/broadcast-mode/broadcast-session-reveals'
 
 export function BrowserPageViewportOverlays({
   markup,
@@ -96,6 +100,37 @@ export function BrowserPageViewportOverlays({
   canPickElements: boolean
 }): React.JSX.Element {
   const t = useTranslate()
+  const broadcastSettings = useBroadcastModeSettings()
+  const [browserTabRevealed, revealBrowserTab] = useBroadcastTabRevealed(browserTab.id)
+  const showBroadcastShield =
+    broadcastSettings.enabled &&
+    broadcastSettings.shieldBrowserPanes &&
+    !isBlankTab &&
+    !browserTabRevealed
+
+  useEffect(() => {
+    const webview = webviewRef.current
+    if (!webview) {
+      return
+    }
+    const syncDisplay = (): void => {
+      webview.style.display = showFailureOverlay || showBroadcastShield ? 'none' : 'flex'
+    }
+    syncDisplay()
+    if (!showBroadcastShield || typeof MutationObserver !== 'function') {
+      return
+    }
+    const observer = new MutationObserver(() => {
+      if (webview.style.display !== 'none') {
+        webview.style.display = 'none'
+      }
+    })
+    observer.observe(webview, { attributes: true, attributeFilter: ['style'] })
+    return () => {
+      observer.disconnect()
+    }
+  }, [showBroadcastShield, showFailureOverlay, webviewRef])
+
   const getAgentCursorHost = useCallback(() => containerRef.current, [containerRef])
   useBrowserAgentCursor(browserTab.id, webviewRef, getAgentCursorHost, isActive)
   return (
@@ -164,6 +199,18 @@ export function BrowserPageViewportOverlays({
           worktreeId={worktreeId}
           onOpenUrl={navigateToUrl}
           importProfileId={importProfileId}
+        />
+      ) : null}
+      {showBroadcastShield ? (
+        <BroadcastHiddenBlock
+          label={t('broadcastMode.browser.shieldLabel', 'Browser tab hidden in Broadcast Mode')}
+          description={t(
+            'broadcastMode.browser.shieldDescription',
+            'Embedded web pages can expose dashboards, sessions, or personal accounts while sharing your screen.'
+          )}
+          onDismiss={revealBrowserTab}
+          dismissLabel={t('broadcastMode.browser.revealTab', 'Reveal this tab')}
+          className="pointer-events-auto absolute inset-0 z-30"
         />
       ) : null}
     </>

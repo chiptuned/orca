@@ -3,12 +3,29 @@ import { translateSearchKeyword } from '../search/settings-search-keywords'
 import { createLocalizedCatalog } from '@/i18n/localized-catalog'
 
 export const PRIVACY_SETTING_ANCHORS = {
+  broadcastMode: 'privacy-broadcast-mode',
   overview: 'privacy-overview',
   usageData: 'privacy-usage-data',
   diagnostics: 'privacy-diagnostics'
 } as const
 
 export const getPrivacyPaneSearchEntries = createLocalizedCatalog(() => [
+  {
+    targetSectionId: PRIVACY_SETTING_ANCHORS.broadcastMode,
+    title: translate('broadcastMode.search.title', 'Broadcast Mode'),
+    description: translate(
+      'broadcastMode.search.description',
+      'Mask secrets, emails, IPs, paths, custom terms, and browser panes while streaming or screen sharing.'
+    ),
+    keywords: [
+      ...translateSearchKeyword('broadcastMode.search.broadcast', 'broadcast'),
+      ...translateSearchKeyword('broadcastMode.search.stream', 'stream'),
+      ...translateSearchKeyword('broadcastMode.search.screenShare', 'screen share'),
+      ...translateSearchKeyword('broadcastMode.search.redact', 'redact'),
+      ...translateSearchKeyword('broadcastMode.search.secrets', 'secrets'),
+      ...translateSearchKeyword('broadcastMode.search.hide', 'hide')
+    ]
+  },
   {
     targetSectionId: PRIVACY_SETTING_ANCHORS.overview,
     title: translate('auto.components.settings.privacy.search.a966af0840', 'Privacy & telemetry'),

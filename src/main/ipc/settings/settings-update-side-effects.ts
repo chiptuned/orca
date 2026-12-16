@@ -21,6 +21,7 @@ import { scheduleCurrentWorktreeBaseDirectoryWatcherSync } from '../worktrees/cr
 import { haveSameDisabledTuiAgents } from '../../../shared/agent-launch/catalog/tui-agent-selection'
 import { normalizeComputerAwakeMode } from '../../../shared/app-lifecycle/computer-awake-mode'
 import { hermesLaunchNeedsPlugin } from '../../hermes/hermes-arguments-profile'
+import { notifyBroadcastModeSettingsChanged } from '../../broadcast-mode/broadcast-runtime-context'
 
 const SETTINGS_CHANGED_WHITELIST_SET = new Set<string>(SETTINGS_CHANGED_WHITELIST)
 
@@ -117,6 +118,12 @@ export async function applySettingsUpdateSideEffects(args: {
   }
   if (APPEARANCE_MENU_KEYS.some((key) => key in sanitizedArgs)) {
     rebuildAppMenu()
+  }
+  if ('broadcastMode' in sanitizedArgs) {
+    notifyBroadcastModeSettingsChanged(result)
+    if (before.broadcastMode?.enabled !== result.broadcastMode?.enabled) {
+      rebuildAppMenu()
+    }
   }
 
   // Emit only allowlisted keys without raw values; new value kinds require matching schema support.

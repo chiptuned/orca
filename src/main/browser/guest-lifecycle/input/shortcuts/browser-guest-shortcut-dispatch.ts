@@ -101,6 +101,7 @@ export function forwardGuestShortcutInput(
     if (
       forwardsDictation ||
       matchesPlugins ||
+      action?.type === 'toggleBroadcastMode' ||
       action?.type === 'toggleLeftSidebar' ||
       // Why: Orca claims a held tab or worktree chord on every repeat but acts once, so repeats never reach the page.
       matchesGuestTabShortcut(
@@ -128,6 +129,13 @@ export function forwardGuestShortcutInput(
     event.preventDefault()
     const renderer = resolveRenderer(browserTabId)
     renderer?.send('ui:toggleFloatingTerminal')
+    return true
+  }
+
+  if (action?.type === 'toggleBroadcastMode') {
+    event.preventDefault()
+    const renderer = resolveRenderer(browserTabId)
+    renderer?.send('ui:toggleBroadcastMode')
     return true
   }
 

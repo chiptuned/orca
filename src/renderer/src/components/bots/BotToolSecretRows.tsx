@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { cn } from '@/lib/class-names'
 import { hasSavedValue, type SecretDraft } from '../../../../shared/bots/bot-tool-draft'
+import { useBroadcastModeSettings } from '@/components/broadcast-mode/broadcast-mode-runtime'
 
 // A saved value in a dense row: hidden, but plainly there.
 const SAVED_DOTS = '\u2022'.repeat(16)
@@ -30,6 +31,7 @@ export function BotToolSecretRows({
   dense?: boolean
 }): React.JSX.Element {
   const t = useTranslate()
+  const broadcastSettings = useBroadcastModeSettings()
   const [revealed, setRevealed] = useState<ReadonlySet<string>>(new Set())
   const update = (index: number, changes: Partial<SecretDraft>) =>
     onChange(rows.map((row, i) => (i === index ? { ...row, ...changes } : row)))
@@ -48,7 +50,7 @@ export function BotToolSecretRows({
   return (
     <div className="space-y-2">
       {rows.map((row, index) => {
-        const isRevealed = revealed.has(row.id)
+        const isRevealed = !broadcastSettings.enabled && revealed.has(row.id)
         const saved = hasSavedValue(row)
         const showLock = locked && saved && row.value === ''
         return (
@@ -120,6 +122,7 @@ export function BotToolSecretRows({
                 type="button"
                 variant="muted-field-icon"
                 size="icon-xs"
+                disabled={broadcastSettings.enabled}
                 aria-label={
                   isRevealed
                     ? t('settings.bots.tools.details.hideValue', 'Hide value')

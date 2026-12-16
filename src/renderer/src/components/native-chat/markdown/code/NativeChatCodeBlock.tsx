@@ -11,6 +11,8 @@ import { NativeChatHighlightedCode } from './NativeChatHighlightedCode'
 import { NativeChatHtmlPreview, NativeChatHtmlViewToggle } from './NativeChatHtmlPreview'
 import { isHtmlDocumentCodeBlock } from '../../../../../../shared/markdown/html-document-fences'
 import { observeTranscriptVisibility } from '../../media/images/native-chat-image-visibility'
+import { BroadcastRedactedText } from '@/components/broadcast-mode/BroadcastRedactedText'
+import { useBroadcastModeSettings } from '@/components/broadcast-mode/broadcast-mode-runtime'
 
 /** Code fences need their own copy target rather than the whole chat message. */
 export function NativeChatCodeBlock({
@@ -30,6 +32,7 @@ export function NativeChatCodeBlock({
   deferHighlight?: boolean
 }): React.JSX.Element {
   const t = useTranslate()
+  const broadcastSettings = useBroadcastModeSettings()
   const code = extractCodeText(children)
   const { rowKey, growing } = useContext(NativeChatMarkdownCodeBlockContext)
   // Keep wrap state in the transcript store so windowing and streaming block recuts cannot reset it; never persist it.
@@ -113,8 +116,12 @@ export function NativeChatCodeBlock({
                 streaming={growing && !fenceClosed}
               />
             ) : (
-              code
+              <BroadcastRedactedText text={code} />
             )}
+          </code>
+        ) : broadcastSettings.enabled && code ? (
+          <code>
+            <BroadcastRedactedText text={code} />
           </code>
         ) : (
           children

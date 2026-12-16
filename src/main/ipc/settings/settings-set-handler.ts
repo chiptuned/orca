@@ -26,6 +26,7 @@ import {
 import { resolveAiVaultSearchSettings } from '../../../shared/ai-vault/search/ai-vault-search-settings'
 import { normalizeGiteaApiBaseUrlSetting } from '../../../shared/source-control/gitea-settings'
 import { normalizeDefaultWorktreeHostId } from '../../../shared/execution-host/default-worktree-host'
+import { normalizeBroadcastModeSettings } from '../../../shared/broadcast-mode/broadcast-mode-types'
 import { applySettingsUpdateSideEffects } from './settings-update-side-effects'
 
 export async function handleSettingsSet(
@@ -128,6 +129,9 @@ export async function handleSettingsSet(
     sanitizedArgs.mobilePairingCustomAddresses = normalizeMobilePairingCustomAddresses(
       args.mobilePairingCustomAddresses
     )
+  }
+  if ('broadcastMode' in args) {
+    sanitizedArgs.broadcastMode = normalizeBroadcastModeSettings(args.broadcastMode)
   }
   if (sanitizedArgs.browserPasswordsFillRequiresReauth === false) {
     const { confirmBrowserPasswordOwner } =

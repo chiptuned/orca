@@ -4,6 +4,8 @@ import { Button } from '../../../ui/button'
 import { Input } from '../../../ui/input'
 import { Tooltip, TooltipContent, TooltipTrigger } from '../../../ui/tooltip'
 import { ProjectKeyValueRow } from './ProjectKeyValueRow'
+import { BroadcastRedactedText } from '@/components/broadcast-mode/BroadcastRedactedText'
+import { useBroadcastModeSettings } from '@/components/broadcast-mode/broadcast-mode-runtime'
 
 type ProjectEnvVarRowProps = {
   envKey: string
@@ -33,6 +35,7 @@ export function ProjectEnvVarRow({
   onRemove
 }: ProjectEnvVarRowProps): React.JSX.Element {
   const t = useTranslate()
+  const broadcastSettings = useBroadcastModeSettings()
 
   return (
     <ProjectKeyValueRow
@@ -73,12 +76,16 @@ export function ProjectEnvVarRow({
             type="button"
             disabled={anySaving}
             onClick={onStartEdit}
-            title={value || undefined}
+            title={broadcastSettings.enabled ? undefined : value || undefined}
             className={`block w-full truncate text-left text-xs text-muted-foreground hover:text-foreground disabled:pointer-events-none disabled:opacity-60 ${
               value ? 'font-mono' : ''
             }`}
           >
-            {value || t('settings.project.env.emptyPlain', 'Empty')}
+            {value ? (
+              <BroadcastRedactedText text={value} />
+            ) : (
+              t('settings.project.env.emptyPlain', 'Empty')
+            )}
           </button>
         )
       }

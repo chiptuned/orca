@@ -6,14 +6,17 @@ import { useTranslate } from '@/i18n/use-translate'
 import '../activity/worktree-card-empty-inputs'
 import { conflictOperationLabel } from './worktree-conflict-label'
 import { getDirectoryName } from '../controller/worktree-card-model'
+import { BroadcastRedactedText } from '@/components/broadcast-mode/BroadcastRedactedText'
+import { useBroadcastTextRedactor } from '@/components/broadcast-mode/broadcast-mode-runtime'
 
 export function WorktreeCardFolderPath({ path }: { path: string }): React.JSX.Element {
+  const redactText = useBroadcastTextRedactor()
   return (
     <span
       className="-my-0.5 min-w-0 truncate font-mono text-[11px] leading-3.75 text-muted-foreground"
-      title={path}
+      title={redactText(path)}
     >
-      {getDirectoryName(path)}
+      <BroadcastRedactedText text={getDirectoryName(path)} />
     </span>
   )
 }

@@ -42,6 +42,7 @@ export type KeybindingActionId =
   | 'voice.dictation'
   | 'view.tasks'
   | 'view.plugins'
+  | 'view.toggleBroadcastMode'
   | 'dashboard.toggle'
   | 'sidebar.left.toggle'
   | 'sidebar.right.toggle'

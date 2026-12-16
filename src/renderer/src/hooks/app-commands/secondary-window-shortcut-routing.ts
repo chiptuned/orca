@@ -43,6 +43,7 @@ import {
 } from './workspace-shortcut-ipc-bridge'
 import {
   openSettingsFromShortcut,
+  toggleBroadcastModeFromShortcut,
   toggleFloatingTerminalFromShortcut,
   toggleLeftSidebarFromShortcut,
   toggleRightSidebarFromShortcut,
@@ -88,6 +89,8 @@ function runWindowShortcutAction(
       return openWorkspaceBoardFromShortcut()
     case 'openTasks':
       return openTasksFromShortcut()
+    case 'toggleBroadcastMode':
+      return toggleBroadcastModeFromShortcut()
     case 'toggleAgentDashboard':
       return toggleAgentDashboardFromWindowShortcut()
     case 'switchRecentTab':

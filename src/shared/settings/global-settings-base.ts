@@ -1,4 +1,5 @@
 import type { ProviderAccountOrder } from '../agent-accounts/provider-account-order'
+import type { BroadcastModeSettings } from '../broadcast-mode/broadcast-mode-types'
 import type { PausedAccounts } from './paused-accounts'
 import type { WorkspaceChatHistorySettings } from './workspace-chat-history-settings'
 import type { ProjectGroupingClientSettings } from '../project/grouping/project-grouping-settings'
@@ -144,4 +145,6 @@ export type GlobalSettingsBase = AntigravityChatAuthSettings &
     skipClaudeRateLimitResetConfirm: boolean
     /** Why: Force Push can overwrite others' commits on the remote; keep this skip separate from local confirmations. */
     skipForcePushConfirm: boolean
+    /** Stream-safe privacy redaction mode across chat, terminals, editors, and app chrome. */
+    broadcastMode?: BroadcastModeSettings
   }

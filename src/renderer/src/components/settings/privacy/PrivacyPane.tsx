@@ -11,6 +11,7 @@ import {
   setOptIn as telemetrySetOptIn
 } from '../../../diagnostics/telemetry/telemetry'
 import { PrivacyDiagnosticsSection } from './PrivacyDiagnosticsSection'
+import { PrivacyBroadcastModeSection } from './PrivacyBroadcastModeSection'
 import { PRIVACY_SETTING_ANCHORS } from './privacy-search'
 import { useTranslate } from '@/i18n/use-translate'
 import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
@@ -93,48 +94,51 @@ export function PrivacyPane({ settings }: PrivacyPaneProps): React.JSX.Element {
   }
 
   return (
-    <SettingsGroup id={PRIVACY_SETTING_ANCHORS.overview}>
-      <div
-        id={PRIVACY_SETTING_ANCHORS.usageData}
-        data-settings-row=""
-        className="flex items-center justify-between gap-4 py-2"
-      >
-        <div className="space-y-0.5">
-          <div className="flex items-center gap-2">
-            <ShieldCheck className="size-4" />
-            <Label>
-              {t('auto.components.settings.PrivacyPane.fe904ac984', 'Share anonymous usage data')}
-            </Label>
+    <div className="space-y-6">
+      <PrivacyBroadcastModeSection />
+      <SettingsGroup id={PRIVACY_SETTING_ANCHORS.overview}>
+        <div
+          id={PRIVACY_SETTING_ANCHORS.usageData}
+          data-settings-row=""
+          className="flex items-center justify-between gap-4 py-2"
+        >
+          <div className="space-y-0.5">
+            <div className="flex items-center gap-2">
+              <ShieldCheck className="size-4" />
+              <Label>
+                {t('auto.components.settings.PrivacyPane.fe904ac984', 'Share anonymous usage data')}
+              </Label>
+            </div>
+            <p className="text-xs text-muted-foreground">
+              {t(
+                'auto.components.settings.PrivacyPane.8bfdd23a88',
+                'Send anonymous feature usage and error counts to help improve Orca.'
+              )}{' '}
+              <button
+                type="button"
+                className="underline underline-offset-2 hover:text-foreground"
+                onClick={(event) => openAppHttpLink(PRIVACY_URL, { event })}
+              >
+                {t('auto.components.settings.PrivacyPane.77410e0566', 'Privacy policy')}
+              </button>
+            </p>
           </div>
-          <p className="text-xs text-muted-foreground">
-            {t(
-              'auto.components.settings.PrivacyPane.8bfdd23a88',
-              'Send anonymous feature usage and error counts to help improve Orca.'
-            )}{' '}
-            <button
-              type="button"
-              className="underline underline-offset-2 hover:text-foreground"
-              onClick={(event) => openAppHttpLink(PRIVACY_URL, { event })}
-            >
-              {t('auto.components.settings.PrivacyPane.77410e0566', 'Privacy policy')}
-            </button>
-          </p>
+          <Switch
+            checked={toggleChecked}
+            aria-label={t(
+              'auto.components.settings.PrivacyPane.fe904ac984',
+              'Share anonymous usage data'
+            )}
+            aria-describedby={blocked ? PRIVACY_PANE_BLOCKED_HELPER_ID : undefined}
+            disabled={blocked !== null || inFlight}
+            onCheckedChange={() => void handleToggle()}
+          />
         </div>
-        <Switch
-          checked={toggleChecked}
-          aria-label={t(
-            'auto.components.settings.PrivacyPane.fe904ac984',
-            'Share anonymous usage data'
-          )}
-          aria-describedby={blocked ? PRIVACY_PANE_BLOCKED_HELPER_ID : undefined}
-          disabled={blocked !== null || inFlight}
-          onCheckedChange={() => void handleToggle()}
-        />
-      </div>
 
-      {blocked ? <BlockedHelper blocked={blocked} id={PRIVACY_PANE_BLOCKED_HELPER_ID} /> : null}
-      <PrivacyDiagnosticsSection />
-    </SettingsGroup>
+        {blocked ? <BlockedHelper blocked={blocked} id={PRIVACY_PANE_BLOCKED_HELPER_ID} /> : null}
+        <PrivacyDiagnosticsSection />
+      </SettingsGroup>
+    </div>
   )
 }
 

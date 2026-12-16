@@ -22,49 +22,14 @@ import {
   unsealProjectSecretString,
   writePrivateSecretStoreFile
 } from './project-secret-sealing'
+import type {
+  PersistedSecretBindingsFile,
+  ProjectSecretsReadinessSummary,
+  SetProjectSecretBindingInput
+} from './project-secret-binding-types'
+import { collectLocalVaultSecretValues } from './project-secret-vault-values'
 
-type PersistedSecretBindingsFile = {
-  version: 1
-  bindings: HostProjectSecretBinding[]
-  /** Base64-encoded encrypted blobs keyed by `sealedRef`. Never leaves this host. */
-  sealedBlobs: Record<string, string>
-}
-
-export type SetProjectSecretBindingInput =
-  | {
-      projectId: string
-      name: string
-      kind: 'host-vault'
-      literalValue: string
-    }
-  | {
-      projectId: string
-      name: string
-      kind: 'aws-secrets-manager'
-      secretId: string
-      jsonKey?: string
-      region?: string
-      profile?: string
-    }
-  | {
-      projectId: string
-      name: string
-      kind: 'onepassword'
-      reference: string
-      account?: string
-    }
-  | {
-      projectId: string
-      name: string
-      kind: 'host-env'
-      envVarName: string
-    }
-
-export type ProjectSecretsReadinessSummary = {
-  ready: boolean
-  entries: ProjectSecretCheckEntry[]
-  protectionGap: string | null
-}
+export type { ProjectSecretsReadinessSummary, SetProjectSecretBindingInput }
 
 const BINDINGS_FILE_NAME = 'project-secret-bindings.json'
 
@@ -77,6 +42,20 @@ function emptyFile(): PersistedSecretBindingsFile {
 export class HostProjectSecretBindingStore {
   private readonly resolver: ProjectSecretResolver
   private writeQueue: Promise<void> = Promise.resolve()
+  private readonly bindingChangeListeners = new Set<() => void>()
+
+  onBindingsChanged(listener: () => void): () => void {
+    this.bindingChangeListeners.add(listener)
+    return () => {
+      this.bindingChangeListeners.delete(listener)
+    }
+  }
+
+  private notifyBindingsChanged(): void {
+    for (const listener of this.bindingChangeListeners) {
+      listener()
+    }
+  }
 
   private runSerializedWrite<T>(task: () => Promise<T>): Promise<T> {
     const run = this.writeQueue.then(task, task)
@@ -216,6 +195,7 @@ export class HostProjectSecretBindingStore {
       ]
       await this.writeFile(data)
       this.resolver.invalidate(input.projectId)
+      this.notifyBindingsChanged()
       return summarizeSecretBinding(nextBinding)
     })
   }
@@ -236,6 +216,7 @@ export class HostProjectSecretBindingStore {
       await this.writeFile(data)
       this.resolver.invalidate(projectId)
       this.resolver.invalidate(taken.foldedProjectId)
+      this.notifyBindingsChanged()
       return true
     })
   }
@@ -318,6 +299,14 @@ export class HostProjectSecretBindingStore {
       ? getSecretStore().describeProtectionGap()
       : 'Host secret storage is not initialized'
     return { ready: result.ready, entries: result.entries, protectionGap }
+  }
+
+  /** Reads cached CLI secrets and locally sealed vault values strictly inside main; never triggers CLIs. */
+  getCachedOrLocalVaultSecretValues(): Promise<string[]> {
+    return collectLocalVaultSecretValues(
+      () => this.readFile(),
+      this.resolver.getCachedResolvedSecretValues()
+    )
   }
 }
 

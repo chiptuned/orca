@@ -11,6 +11,9 @@ import { useUiLanguageRevision } from '@/i18n/use-ui-language-revision'
 import { useEffect, useMemo } from 'react'
 import { emulatorServerLabel } from '@/lib/simulator/runtime/emulator-runtime-target'
 import { EMULATOR_STREAM_LOST_EVENT } from '@/lib/simulator/runtime/emulator-runtime-attach'
+import { BroadcastHiddenBlock } from '@/components/broadcast-mode/BroadcastHiddenBlock'
+import { useBroadcastModeSettings } from '@/components/broadcast-mode/broadcast-mode-runtime'
+import { useBroadcastTabRevealed } from '@/components/broadcast-mode/broadcast-session-reveals'
 
 type EmulatorPaneProps = {
   tab?: Tab
@@ -22,6 +25,12 @@ type EmulatorPaneProps = {
 export default function EmulatorPane({ tab, worktreeId, isActive = true }: EmulatorPaneProps) {
   const t = useTranslate()
   useUiLanguageRevision()
+  const broadcastSettings = useBroadcastModeSettings()
+  const [emulatorRevealed, revealEmulator] = useBroadcastTabRevealed(
+    `emulator:${tab?.id ?? worktreeId}`
+  )
+  const showBroadcastShield =
+    broadcastSettings.enabled && broadcastSettings.shieldBrowserPanes && !emulatorRevealed
   const {
     devices,
     selectedUdid,
@@ -109,28 +118,48 @@ export default function EmulatorPane({ tab, worktreeId, isActive = true }: Emula
         onKeyDownCapture={checkOnInteraction}
         onPasteCapture={checkOnInteraction}
       >
-        <MobileEmulatorAgentSetupGuideLayer isActive={isActive}>
-          {!isLive && !loading ? (
-            <p className="mb-4 text-center text-xs text-muted-foreground">
-              {t('auto.components.emulator.pane.EmulatorPane.59b08fa031', 'No emulator connected')}
-            </p>
-          ) : null}
-          <EmulatorDeviceFrame
-            worktreeId={worktreeId}
-            deviceId={deviceId}
-            previewUrl={previewUrl}
-            wsUrl={wsUrl}
-            streamKey={streamKey}
-            deviceName={displayName}
-            loading={loading}
-            isLive={isLive}
-            visualOrientation={visualOrientation}
-            isActive={isActive}
-            onTap={(x, y) => void sendTap(x, y)}
-            onGesture={(points) => void sendGesture(points)}
-            onStreamLost={scrcpyDeviceIdFromStreamUrl(previewUrl) ? markStreamLost : undefined}
+        <div className={showBroadcastShield ? 'hidden' : 'contents'}>
+          <MobileEmulatorAgentSetupGuideLayer isActive={isActive}>
+            {!isLive && !loading ? (
+              <p className="mb-4 text-center text-xs text-muted-foreground">
+                {t(
+                  'auto.components.emulator.pane.EmulatorPane.59b08fa031',
+                  'No emulator connected'
+                )}
+              </p>
+            ) : null}
+            <EmulatorDeviceFrame
+              worktreeId={worktreeId}
+              deviceId={deviceId}
+              previewUrl={previewUrl}
+              wsUrl={wsUrl}
+              streamKey={streamKey}
+              deviceName={displayName}
+              loading={loading}
+              isLive={isLive}
+              visualOrientation={visualOrientation}
+              isActive={isActive}
+              onTap={(x, y) => void sendTap(x, y)}
+              onGesture={(points) => void sendGesture(points)}
+              onStreamLost={scrcpyDeviceIdFromStreamUrl(previewUrl) ? markStreamLost : undefined}
+            />
+          </MobileEmulatorAgentSetupGuideLayer>
+        </div>
+        {showBroadcastShield ? (
+          <BroadcastHiddenBlock
+            label={t(
+              'broadcastMode.emulator.shieldLabel',
+              'Mobile emulator hidden in Broadcast Mode'
+            )}
+            description={t(
+              'broadcastMode.emulator.shieldDescription',
+              'Device screens may show notifications, credentials, or personal data while streaming.'
+            )}
+            onDismiss={revealEmulator}
+            dismissLabel={t('broadcastMode.emulator.revealPane', 'Reveal emulator')}
+            className="absolute inset-0 z-30"
           />
-        </MobileEmulatorAgentSetupGuideLayer>
+        ) : null}
       </div>
     </div>
   )

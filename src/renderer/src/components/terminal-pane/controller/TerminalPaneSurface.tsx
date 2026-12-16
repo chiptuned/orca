@@ -1,6 +1,7 @@
 import { Suspense, useState } from 'react'
 import { lazyWithRetry as lazy } from '@/app-shell/startup/lazy-with-retry'
 import { TerminalRestoringPlaceholder } from '../mounting/TerminalRestoringPlaceholder'
+import { TerminalBroadcastOverlays } from '../mounting/TerminalBroadcastOverlay'
 import { terminalPaneMenuAgentIdProps } from '../context-menu/terminal-pane-menu-agent-session-actions'
 import { TerminalPaneFileDropOwners } from '../input/file-drop/TerminalPaneFileDropOwner'
 import { DaemonActionDialog } from '@/components/shared/useDaemonActions'
@@ -218,6 +219,7 @@ export function TerminalPaneSurface({
       {hasPaneHeader ? null : (
         <SessionRestoredBannerPortals panes={managedPanes} paneIds={sessionRestoredBannerPaneIds} />
       )}
+      {isActive || isVisible ? <TerminalBroadcastOverlays panes={managedPanes} /> : null}
       <TerminalPaneNativeChatPortal controller={controller} />
       {Boolean(terminalManager) && (contextMenu.open || (isActive && hasOpenedContextMenu)) ? (
         <Suspense fallback={null}>

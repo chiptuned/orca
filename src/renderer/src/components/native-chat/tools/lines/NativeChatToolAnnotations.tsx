@@ -8,6 +8,7 @@ import {
   mcpToolIdentity,
   toolWebSearchResults
 } from '../../../../../../shared/native-chat/tools/native-chat-tool-identity'
+import { BroadcastRedactedText } from '@/components/broadcast-mode/BroadcastRedactedText'
 
 export function NativeChatToolName({
   name,
@@ -85,9 +86,11 @@ export function NativeChatSearchResults({
               }
             }}
           >
-            {hit.title}
+            <BroadcastRedactedText text={hit.title} />
             {hit.title !== hit.url ? (
-              <span className="ml-1.5 text-xs text-chat-foreground-faint">{hit.url}</span>
+              <span className="ml-1.5 text-xs text-chat-foreground-faint">
+                <BroadcastRedactedText text={hit.url} />
+              </span>
             ) : null}
           </a>
         </li>

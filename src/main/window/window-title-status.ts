@@ -12,6 +12,10 @@ import { appWindowByKey, fullAppWindows, onAppWindowsChanged } from './app-windo
 import { ownerOfTab } from './app-window-routing'
 import { parsePaneKey } from '../../shared/workspace-layout/stable-pane-id'
 import {
+  onMainBroadcastModeChanged,
+  redactMainProcessText
+} from '../broadcast-mode/broadcast-runtime-context'
+import {
   WindowTitleStatusCoordinator,
   classifyAgentPayloadTitleStatus,
   formatWindowTitleWithStatus,
@@ -94,7 +98,7 @@ export function installWindowTitleStatusSync(runtime: OrcaRuntimeService): { dis
       }
       preventHtmlTitleOverwrite(entry.window)
       try {
-        entry.window.setTitle(title)
+        entry.window.setTitle(redactMainProcessText(title))
       } catch {
         // Ignore disposed windows during shutdown.
       }
@@ -139,6 +143,9 @@ export function installWindowTitleStatusSync(runtime: OrcaRuntimeService): { dis
   })
   const onLanguageChanged = (): void => coordinator.invalidateBaseTitles()
   mainI18n.on('languageChanged', onLanguageChanged)
+  const unsubscribeBroadcastMode = onMainBroadcastModeChanged(() =>
+    coordinator.invalidateBaseTitles()
+  )
 
   return {
     dispose: () => {
@@ -149,6 +156,7 @@ export function installWindowTitleStatusSync(runtime: OrcaRuntimeService): { dis
       unsubscribeOwnership()
       unsubscribeStore?.()
       unsubscribeWindows()
+      unsubscribeBroadcastMode()
       mainI18n.off('languageChanged', onLanguageChanged)
     }
   }

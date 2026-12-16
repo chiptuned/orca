@@ -6,6 +6,7 @@ import { useTranslate } from '@/i18n/use-translate'
 import type { BrowserAddressBarSuggestion } from './browser-address-bar-suggestions'
 import BrowserHistoryRowRemoveButton from '../../history/BrowserHistoryRowRemoveButton'
 import { isRemovableHistoryRow } from '../../history/browser-history-row-removal'
+import { BroadcastRedactedText } from '@/components/broadcast-mode/BroadcastRedactedText'
 
 const NO_SELECTED_ROW = 'orca:no-selected-row'
 
@@ -60,9 +61,13 @@ export default function BrowserAddressBarSuggestionList({
                 />
               )}
               <div className="flex min-w-0 flex-1 flex-col">
-                <span className="truncate text-sm">{entry.title}</span>
+                <span className="truncate text-sm">
+                  <BroadcastRedactedText text={entry.title} />
+                </span>
                 {entry.subtitle ? (
-                  <span className="truncate text-xs text-muted-foreground">{entry.subtitle}</span>
+                  <span className="truncate text-xs text-muted-foreground">
+                    <BroadcastRedactedText text={entry.subtitle} />
+                  </span>
                 ) : null}
               </div>
               {hasSwitchTarget(entry) ? (

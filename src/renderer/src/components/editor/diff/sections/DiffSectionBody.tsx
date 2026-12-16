@@ -30,6 +30,11 @@ import { useMonacoTheme } from '@/lib/editor/appearance/use-monaco-theme'
 import { wholeFileDiffTintClass } from '../monaco-view/whole-file-diff-tint'
 import { monacoTypographyOptions } from '@/lib/editor/appearance/editor-typography'
 import type { EditorTypography } from '../../../../../../shared/editor/editor-typography'
+import { installMonacoBroadcastMask } from '../../monaco/monaco-broadcast-decorations'
+import { BroadcastHiddenBlock } from '@/components/broadcast-mode/BroadcastHiddenBlock'
+import { useBroadcastModeSettings } from '@/components/broadcast-mode/broadcast-mode-runtime'
+import { useBroadcastFileRevealed } from '@/components/broadcast-mode/broadcast-session-reveals'
+import { isSensitiveFilePath } from '../../../../../../shared/broadcast-mode/broadcast-redactor'
 
 const ImageDiffViewer = lazy(() => import('../large-files/ImageDiffViewer'))
 
@@ -73,6 +78,8 @@ export function DiffSectionBody({
   onMount
 }: DiffSectionBodyProps): React.JSX.Element {
   const t = useTranslate()
+  const broadcastSettings = useBroadcastModeSettings()
+  const [fileRevealed, revealFile] = useBroadcastFileRevealed(section.path)
   const language = usePluginSyntaxLanguage(section.path, coreLanguage)
   const monacoTheme = useMonacoTheme(isDark)
   const renderLimit = section.largeDiffRenderLimit?.limited ? section.largeDiffRenderLimit : null
@@ -121,9 +128,17 @@ export function DiffSectionBody({
     )
     const cleanupHorizontalWheelScroll = installDiffEditorHorizontalWheelScroll(diffEditor)
     const cleanupCursorReveal = installCombinedDiffCursorReveal(diffEditor)
+    const uninstallOriginalBroadcastMask = installMonacoBroadcastMask(
+      diffEditor.getOriginalEditor()
+    )
+    const uninstallModifiedBroadcastMask = installMonacoBroadcastMask(
+      diffEditor.getModifiedEditor()
+    )
     diffEditor.getModifiedEditor().onDidDispose(() => {
       cleanupHorizontalWheelScroll()
       cleanupCursorReveal()
+      uninstallOriginalBroadcastMask()
+      uninstallModifiedBroadcastMask()
       if (diffEditorRef.current !== diffEditor) {
         return
       }
@@ -163,12 +178,30 @@ export function DiffSectionBody({
     }
   }, [diffWordWrap, sideBySide])
 
+  const isShieldedSensitiveFile =
+    broadcastSettings.enabled &&
+    broadcastSettings.shieldSensitiveFiles &&
+    !fileRevealed &&
+    isSensitiveFilePath(section.path)
+
   return (
     <div
       className={cn('relative', useIntrinsicImageHeight && 'overflow-visible')}
       style={sectionBodyHeight === undefined ? undefined : { height: sectionBodyHeight }}
     >
-      {section.loadOnDemand ? (
+      {isShieldedSensitiveFile ? (
+        <BroadcastHiddenBlock
+          compact
+          label={t(
+            'broadcastMode.editor.sensitiveFileHidden',
+            'Sensitive file hidden in Broadcast Mode'
+          )}
+          description={section.path}
+          canReveal
+          onRevealOnce={revealFile}
+          className="m-2"
+        />
+      ) : section.loadOnDemand ? (
         <LargeDiffLoadPrompt
           sizeUnknown={isCombinedDiffSizeUnknown(section)}
           onLoad={() => onLoadDeferredSection(index)}

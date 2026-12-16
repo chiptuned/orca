@@ -252,5 +252,26 @@ export const KEYBINDING_DEFINITION_CORE_4: readonly KeybindingDefinition[] = [
     searchKeywords: ['shortcut', 'editor', 'symbol', 'workspace', 'outline', 'jump', 'search'],
     // Why: editor-pane-only shortcut so Mod+T stays `tab.newTerminal` across the app.
     defaultBindings: platformBindings(['Mod+Shift+S'])
+  },
+  {
+    id: 'view.toggleBroadcastMode',
+    title: 'Toggle Broadcast Mode',
+    group: 'Global',
+    scope: 'global',
+    searchKeywords: [
+      'shortcut',
+      'global',
+      'broadcast',
+      'stream',
+      'screen share',
+      'privacy',
+      'mask',
+      'redact',
+      'hide',
+      'secrets'
+    ],
+    defaultBindings: platformBindings(['Mod+Alt+Shift+M']),
+    allowInTerminal: true,
+    runsInChatPrompt: true
   }
 ]

@@ -7,6 +7,8 @@ import { LoadingSpinner } from '../../ui/LoadingSpinner'
 import { Popover, PopoverContent, PopoverTrigger } from '../../ui/popover'
 import { returnFocusToCard } from './account-card-focus'
 import { PausedAccountBadge } from './paused-account-badge'
+import { BroadcastRedactedText } from '@/components/broadcast-mode/BroadcastRedactedText'
+import { useBroadcastTextRedactor } from '@/components/broadcast-mode/broadcast-mode-runtime'
 
 const TAG_VARIANTS = {
   runtime: 'accountRuntimeTag',
@@ -94,13 +96,18 @@ export function AccountCard({
   selectDisabled?: boolean
 }): React.JSX.Element {
   const t = useTranslate()
+  const redactText = useBroadcastTextRedactor()
   const identity = label ?? (typeof title === 'string' ? title : '')
+  const safeIdentity = redactText(identity)
   const currentText = t('accounts.directory.active', 'Active')
   const switchText = t('accounts.directory.switch', 'Switch')
   const rowActions =
     actions ??
     (active && onSelect && !selectDisabled ? (
-      <AccountRowMoreMenu accountLabel={identity} reapply={{ disabled: !!selecting, onSelect }} />
+      <AccountRowMoreMenu
+        accountLabel={safeIdentity}
+        reapply={{ disabled: !!selecting, onSelect }}
+      />
     ) : null)
   const name = (
     <span className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5">
@@ -110,7 +117,7 @@ export function AccountCard({
           (renaming || (paused && !editing)) && 'opacity-60'
         )}
       >
-        {title}
+        {typeof title === 'string' ? <BroadcastRedactedText text={title} /> : title}
       </span>
       {renaming && !editing ? <LoadingSpinner className="size-3" /> : null}
       {active && <Badge variant="accountTag">{currentText}</Badge>}
@@ -130,7 +137,7 @@ export function AccountCard({
     >
       {orderHandle}
       <span role="status" className="sr-only">
-        {active ? `${currentText} · ${identity}` : null}
+        {active ? `${currentText} · ${safeIdentity}` : null}
       </span>
       <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1.5 @max-[460px]:grid @max-[460px]:grid-cols-[minmax(0,1fr)_auto] @max-[460px]:gap-y-1">
         <div
@@ -149,7 +156,7 @@ export function AccountCard({
                     size="inlineInherit"
                     data-account-card-primary=""
                     className="h-auto min-w-0 max-w-full justify-start justify-self-start align-top whitespace-normal text-left"
-                    aria-label={`${t('accounts.directory.details', 'Details')} · ${identity}`}
+                    aria-label={`${t('accounts.directory.details', 'Details')} · ${safeIdentity}`}
                   >
                     {name}
                   </Button>
@@ -158,12 +165,14 @@ export function AccountCard({
                   tone="panel"
                   align="start"
                   collisionPadding={8}
-                  aria-label={identity}
+                  aria-label={safeIdentity}
                   className="w-80 max-w-[calc(100vw-1rem)]"
                 >
                   <div className="scrollbar-sleek max-h-[var(--radix-popover-content-available-height)] space-y-3 overflow-y-auto p-4 text-xs [overflow-wrap:anywhere]">
-                    <div className="font-medium">{identity}</div>
-                    {info}
+                    <div className="font-medium">
+                      <BroadcastRedactedText text={identity} />
+                    </div>
+                    {typeof info === 'string' ? <BroadcastRedactedText text={info} /> : info}
                   </div>
                 </PopoverContent>
               </Popover>
@@ -182,7 +191,7 @@ export function AccountCard({
                 paused && 'opacity-60'
               )}
             >
-              {detail}
+              {typeof detail === 'string' ? <BroadcastRedactedText text={detail} /> : detail}
             </div>
           ) : null}
         </div>
@@ -210,7 +219,7 @@ export function AccountCard({
                 size="toolbar"
                 disabled={selectDisabled || selecting || editing}
                 aria-busy={selecting || undefined}
-                aria-label={`${switchText} · ${identity}`}
+                aria-label={`${switchText} · ${safeIdentity}`}
                 data-account-switch=""
                 onClick={(event) => {
                   if (event.currentTarget === document.activeElement) {

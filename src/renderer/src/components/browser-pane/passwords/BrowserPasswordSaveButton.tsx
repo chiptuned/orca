@@ -13,6 +13,7 @@ import {
   clearBrowserPasswordSavePrompt,
   useBrowserPasswordPageState
 } from './browser-password-page-store'
+import { useBroadcastModeSettings } from '@/components/broadcast-mode/broadcast-mode-runtime'
 
 function hostOf(origin: string): string {
   try {
@@ -30,9 +31,10 @@ export function BrowserPasswordSaveButton({
   browserPageId: string
   isActive: boolean
 }): React.JSX.Element | null {
+  const broadcastSettings = useBroadcastModeSettings()
   const { savePrompt } = useBrowserPasswordPageState(browserPageId)
   // Why keyed: each offer starts open with its own username, without syncing props into state.
-  return isActive && savePrompt ? (
+  return !broadcastSettings.enabled && isActive && savePrompt ? (
     <BrowserPasswordSavePopover
       key={savePrompt.promptId}
       browserPageId={browserPageId}

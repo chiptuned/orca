@@ -38,6 +38,13 @@ import {
   unknownHtmlAsTextRemarkPlugins
 } from '../../../../shared/markdown/chat-markdown-pipeline'
 import { CommentMarkdownWords } from './CommentMarkdownWords'
+import { rehypeBroadcastMask } from './comment-markdown-broadcast-mask'
+import {
+  findBroadcastSpansForSnapshot,
+  redactBroadcastTextSync,
+  useBroadcastModeSettings,
+  useBroadcastSnapshot
+} from '@/components/broadcast-mode/broadcast-mode-runtime'
 import { rehypeTaskCheckboxGap } from './markdown-text-direction'
 import {
   MemoizedMarkdown,
@@ -176,6 +183,9 @@ const CommentMarkdown = React.memo(
     },
     ref
   ) {
+    const broadcastSettings = useBroadcastModeSettings()
+    const broadcastSnapshot = useBroadcastSnapshot()
+    const activeBroadcastSnapshot = broadcastSettings.enabled ? broadcastSnapshot : null
     const baseComponents = React.useMemo(
       () =>
         selectCommentMarkdownComponents({
@@ -208,13 +218,27 @@ const CommentMarkdown = React.memo(
       }
     }, [components])
     const trackCodeFences = renderCodeBlock !== undefined && variant === 'document'
-    const activeRehypePlugins = React.useMemo<MarkdownPlugins>(
-      () =>
+    const activeRehypePlugins = React.useMemo<MarkdownPlugins>(() => {
+      const base =
         extension || trackCodeFences
           ? extensionRehypePlugins(extension, trackCodeFences)
-          : rehypePlugins,
-      [extension, trackCodeFences]
-    )
+          : rehypePlugins
+      if (!activeBroadcastSnapshot) {
+        return base
+      }
+      return [
+        ...base,
+        [
+          rehypeBroadcastMask,
+          {
+            findSpans: (text: string) =>
+              findBroadcastSpansForSnapshot(activeBroadcastSnapshot, text),
+            skipPre: renderCodeBlock !== undefined,
+            revision: activeBroadcastSnapshot.revision
+          }
+        ] satisfies MarkdownPlugins[number]
+      ]
+    }, [activeBroadcastSnapshot, extension, renderCodeBlock, trackCodeFences])
     const activeRemarkPlugins = React.useMemo<RemarkPlugins>(() => {
       const htmlPlugins = unknownHtmlAsText ? unknownHtmlAsTextRemarkPlugins : remarkPlugins
       const basePlugins = singleTildeStrikethrough
@@ -284,6 +308,20 @@ const CommentMarkdown = React.memo(
                 onCopy?.(event)
                 if (math && !event.defaultPrevented) {
                   copyChatMathSelection(event)
+                }
+                if (
+                  !event.defaultPrevented &&
+                  broadcastSettings.enabled &&
+                  broadcastSettings.copyRedacted
+                ) {
+                  const selected = window.getSelection()?.toString() ?? ''
+                  if (selected) {
+                    const redacted = redactBroadcastTextSync(selected)
+                    if (redacted !== selected) {
+                      event.preventDefault()
+                      event.clipboardData.setData('text/plain', redacted)
+                    }
+                  }
                 }
               }}
               {...rest}

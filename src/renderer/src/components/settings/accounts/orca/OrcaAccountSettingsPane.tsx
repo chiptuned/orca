@@ -10,6 +10,7 @@ import { useIntlLocale, useTranslate, type Translate } from '@/i18n/use-translat
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { OrcaProfileSignOutConfirmDialog } from '../../../orca-profiles/OrcaProfileSignOutConfirmDialog'
 import { OrcaSignInButton, OrcaSignInWaitNotice } from '../../../orca-profiles/OrcaSignInProgress'
+import { BroadcastRedactedText } from '@/components/broadcast-mode/BroadcastRedactedText'
 import { isOrcaCloudConsoleAvailable } from '../../../../../../shared/orca-cloud-console'
 import {
   getDesktopReportingOrgIds,
@@ -92,7 +93,11 @@ export function OrcaAccountHeader({
       <div className="min-w-0 grow basis-48 space-y-1">
         <div className="flex flex-wrap items-center gap-2">
           <p className="text-sm font-medium">
-            {name?.trim() || t('auto.components.settings.orcaAccount.account', 'Orca account')}
+            <BroadcastRedactedText
+              text={
+                name?.trim() || t('auto.components.settings.orcaAccount.account', 'Orca account')
+              }
+            />
           </p>
           {connected ? (
             <Badge variant="outline" className="text-[11px] text-muted-foreground">
@@ -101,7 +106,9 @@ export function OrcaAccountHeader({
             </Badge>
           ) : null}
         </div>
-        <p className="text-xs text-muted-foreground wrap-anywhere">{line}</p>
+        <p className="text-xs text-muted-foreground wrap-anywhere">
+          <BroadcastRedactedText text={line} />
+        </p>
       </div>
       {children}
     </div>

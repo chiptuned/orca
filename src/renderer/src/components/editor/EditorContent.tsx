@@ -26,6 +26,10 @@ import { useEditorConflictNavigation } from './conflict-review/useEditorConflict
 import { useMarkdownDocuments } from './markdown/documents/useMarkdownDocuments'
 import type { MarkdownRenderState } from './markdown/render-mode/markdown-render-mode'
 import { appStoreActions } from '@/store/actions'
+import { BroadcastHiddenBlock } from '@/components/broadcast-mode/BroadcastHiddenBlock'
+import { useBroadcastModeSettings } from '@/components/broadcast-mode/broadcast-mode-runtime'
+import { useBroadcastFileRevealed } from '@/components/broadcast-mode/broadcast-session-reveals'
+import { isSensitiveFilePath } from '../../../../shared/broadcast-mode/broadcast-redactor'
 
 // Retry is a user act: it may start a stopped WSL distro.
 
@@ -131,6 +135,8 @@ export function EditorContent({
   const pdfPreferenceKey = buildPdfScalePreferenceKey(activeFile)
   const monacoLanguage = resolvedLanguage === 'notebook' ? 'json' : resolvedLanguage
   const reloadOpenCheckRunDetailsTab = appStoreActions.reloadOpenCheckRunDetailsTab
+  const broadcastSettings = useBroadcastModeSettings()
+  const [fileRevealed, revealFile] = useBroadcastFileRevealed(activeFile.filePath)
   const markdownDocuments = useMarkdownDocuments(activeFile, isMarkdown, mdViewMode, handleSave)
   const getConflictNavigation = useEditorConflictNavigation()
   const activeConflictEntry =
@@ -217,6 +223,29 @@ export function EditorContent({
         isVisible={isVisible}
         viewStateKey={diffViewStateKey}
         viewStateScopeId={viewStateScopeId}
+      />
+    )
+  }
+
+  if (
+    broadcastSettings.enabled &&
+    broadcastSettings.shieldSensitiveFiles &&
+    !fileRevealed &&
+    isSensitiveFilePath(activeFile.filePath)
+  ) {
+    return (
+      <BroadcastHiddenBlock
+        label={t(
+          'broadcastMode.editor.sensitiveFileHidden',
+          'Sensitive file hidden in Broadcast Mode'
+        )}
+        description={t(
+          'broadcastMode.editor.sensitiveFileDescription',
+          'Environment files, private keys, and credential configs are hidden while Broadcast Mode is active.'
+        )}
+        canReveal
+        onRevealOnce={revealFile}
+        className="h-full"
       />
     )
   }

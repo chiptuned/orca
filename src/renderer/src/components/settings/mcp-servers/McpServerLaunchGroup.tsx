@@ -31,6 +31,7 @@ import { mcpServerTitle } from './mcp-server-words'
 import { showMcpServerChangeToast } from './mcp-server-change-toast'
 import { McpLaunchField } from './McpServerRows'
 import { McpServerSharedProcessDisclosure } from './McpServerSharedProcessDisclosure'
+import { useBroadcastTextRedactor } from '@/components/broadcast-mode/broadcast-mode-runtime'
 
 export function McpServerLaunchGroup({
   target,
@@ -51,6 +52,7 @@ export function McpServerLaunchGroup({
   onSaved?: (updated: McpServerView) => void
 }): React.JSX.Element {
   const t = useTranslate()
+  const redactText = useBroadcastTextRedactor()
   const [details, setDetails] = useState<McpServerDetails | null>(null)
   const [draft, setDraft] = useState<BotToolDraft | null>(null)
   const [argsLine, setArgsLine] = useState('')
@@ -313,7 +315,7 @@ export function McpServerLaunchGroup({
                     id={fieldId}
                     variant="code"
                     className="h-7"
-                    title={draft.command}
+                    title={redactText(draft.command)}
                     value={draft.command}
                     onChange={(event) => setDraft({ ...draft, command: event.target.value })}
                   />
@@ -328,7 +330,7 @@ export function McpServerLaunchGroup({
                       className="h-7"
                       readOnly={argsFixed}
                       aria-invalid={argsInvalid}
-                      title={argsFixed ? argsFixedHint : argsLine}
+                      title={argsFixed ? argsFixedHint : redactText(argsLine)}
                       value={argsFixed ? draft.args.map((arg) => arg.value).join(' ') : argsLine}
                       onChange={(event) => setArgsLine(event.target.value)}
                     />
@@ -366,7 +368,7 @@ export function McpServerLaunchGroup({
                     id={fieldId}
                     variant="code"
                     className="h-7"
-                    title={draft.url}
+                    title={redactText(draft.url)}
                     value={draft.url}
                     onChange={(event) => setDraft({ ...draft, url: event.target.value })}
                   />

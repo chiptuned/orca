@@ -32,6 +32,8 @@ import {
   webhookCardShows,
   type WebhookCardSay
 } from '../../../../shared/bots/webhook-card-view'
+import { BroadcastRedactedText } from '@/components/broadcast-mode/BroadcastRedactedText'
+import { useBroadcastModeSettings } from '@/components/broadcast-mode/broadcast-mode-runtime'
 
 const PIECES: Record<keyof typeof COPY, (t: Translate, values?: BotCardCopyValues) => string> = {
   title: (t) => t('bots.webhooks.card.title', COPY.title),
@@ -138,6 +140,7 @@ function WebhookCardBody({
   bot: Bot
 }): React.JSX.Element {
   const say = sayWith(useTranslate())
+  const broadcastSettings = useBroadcastModeSettings()
   const [secretOpen, setSecretOpen] = useState(false)
   const keyScope = useWebhookKeyScope(target, summary)
   const actions = useWebhookActions(target, summary, bot.name)
@@ -154,13 +157,17 @@ function WebhookCardBody({
       title={view.title}
       status={<ConnectorStatus label={status.label} tone={status.tone} checking={false} />}
     >
-      {hostLine ? <p className="pt-2 text-xs text-muted-foreground">{hostLine}</p> : null}
+      {hostLine ? (
+        <p className="pt-2 text-xs text-muted-foreground">
+          <BroadcastRedactedText text={hostLine} />
+        </p>
+      ) : null}
       <WebhookKeyFields
         key={keyScope}
         target={target}
         summary={summary}
         botName={bot.name}
-        canReveal
+        canReveal={!broadcastSettings.enabled}
         headerKey
         disabled={!view.hostReady}
       />

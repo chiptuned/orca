@@ -3,11 +3,8 @@ import { LOCAL_EXECUTION_HOST_ID } from '../../../shared/execution-host/executio
 import { MAIN_WINDOW_KEY } from '../../../shared/window-ownership/window-claims'
 import { folderWorkspaceKey } from '../../../shared/workspace/identity/workspace-scope'
 import { setMainUiLanguage } from '../../i18n/main-i18n'
-import {
-  registerAppMenu,
-  rebuildAppMenu,
-  getNextDefaultOnAppearanceSettingValue
-} from '../../menu/register-app-menu'
+import { registerAppMenu, rebuildAppMenu } from '../../menu/register-app-menu'
+import { createMainProcessAppearanceMenuHandlers } from './main-process-appearance-menu'
 import { scheduleRebuildAppMenu } from '../../menu/app-menu-rebuild-scheduler'
 import {
   canMoveWorkspaceToNewWindowFromFocused,
@@ -32,7 +29,7 @@ import {
   sendToFocusedFullWindow,
   sendToSenderWindow
 } from '../../window/app-window-routing'
-import { isFocusedWindowStatusBarVisible } from '../../window/window-list/window-status-bar-visibility'
+import { createBroadcastModeMenuHandlers } from '../../broadcast-mode/broadcast-menu-handlers'
 import { recordCrashBreadcrumb } from '../../crash-reporting/breadcrumbs/crash-breadcrumb-store'
 import { mainProcessState as state } from '../main-process-state'
 import {
@@ -280,35 +277,8 @@ export async function initializeMainProcessI18nAndMenu(): Promise<void> {
     onToggleRightSidebar: () => {
       sendToFocusedFullWindow('ui:toggleRightSidebar')
     },
-    onToggleAppearance: (key) => {
-      if (key === 'statusBarVisible') {
-        // Renderer owns this persisted UI-state toggle; forward it rather than write settings.
-        sendToFocusedFullWindow('ui:toggleStatusBar')
-        return
-      }
-      if (!store) {
-        return
-      }
-      const current = store.getSettings()
-      // Missing default-on values must toggle from visible to hidden; the Mobile item is default-off.
-      const next =
-        key === 'showMobileButton'
-          ? current.showMobileButton !== true
-          : getNextDefaultOnAppearanceSettingValue(current[key])
-      store.updateSettings({ [key]: next }, { notifyListeners: true })
-      rebuildAppMenu()
-    },
-    getAppearanceState: () => {
-      const settings = settingsSource.getSettings()
-      const ui = settingsSource.getUI()
-      return {
-        showTasksButton: settings.showTasksButton !== false,
-        showAutomationsButton: settings.showAutomationsButton !== false,
-        showMobileButton: settings.showMobileButton === true,
-        showTitlebarAppName: settings.showTitlebarAppName !== false,
-        statusBarVisible: isFocusedWindowStatusBarVisible(ui.statusBarVisible !== false)
-      }
-    },
+    ...createMainProcessAppearanceMenuHandlers({ store, settingsSource }),
+    ...createBroadcastModeMenuHandlers({ store, settingsSource, rebuildMenu: rebuildAppMenu }),
     getWindowMenuState: buildWindowMenuState,
     getKeybindings: () => state.core.keybindings?.getOverrides()
   })

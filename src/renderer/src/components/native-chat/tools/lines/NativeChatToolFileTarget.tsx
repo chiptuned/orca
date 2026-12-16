@@ -1,6 +1,8 @@
 import { cn } from '@/lib/class-names'
 import { createNativeChatFileHref } from '../../../../../../shared/native-chat/file-access/native-chat-href-routing'
 import { useNativeChatLinkClick } from '../../links/actions/native-chat-link-click-context'
+import { BroadcastRedactedText } from '@/components/broadcast-mode/BroadcastRedactedText'
+import { useBroadcastTextRedactor } from '@/components/broadcast-mode/broadcast-mode-runtime'
 
 /** Expose the full path accessibly; a link handler opens the file without toggling its row. */
 export function NativeChatToolFileTarget({
@@ -16,14 +18,16 @@ export function NativeChatToolFileTarget({
   openable?: boolean
 }): React.JSX.Element {
   const chatLinkClick = useNativeChatLinkClick()
+  const redactText = useBroadcastTextRedactor()
+  const safePath = redactText(path)
   const onLinkClick = openable ? chatLinkClick : undefined
   if (!onLinkClick) {
     return (
       <>
-        <span className={className} title={path} aria-hidden="true">
-          {label}
+        <span className={className} title={safePath} aria-hidden="true">
+          <BroadcastRedactedText text={label} />
         </span>
-        <span className="sr-only">{path}</span>
+        <span className="sr-only">{safePath}</span>
       </>
     )
   }
@@ -37,8 +41,8 @@ export function NativeChatToolFileTarget({
         className,
         'cursor-pointer rounded-sm underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
       )}
-      title={path}
-      aria-label={path}
+      title={safePath}
+      aria-label={safePath}
       onClick={(event) => {
         // The row around this is its expand button; opening the file must not also toggle it.
         event.stopPropagation()
@@ -62,7 +66,7 @@ export function NativeChatToolFileTarget({
         }
       }}
     >
-      {label}
+      <BroadcastRedactedText text={label} />
     </span>
   )
 }

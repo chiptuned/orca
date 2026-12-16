@@ -19,6 +19,8 @@ import {
 import type { McpRowStatus } from './mcp-server-words'
 import { mcpAgentLabel, mcpServerTitle } from './mcp-server-words'
 import { SettingsGroup } from '../section-layout/SettingsGroup'
+import { BroadcastRedactedText } from '@/components/broadcast-mode/BroadcastRedactedText'
+import { useBroadcastTextRedactor } from '@/components/broadcast-mode/broadcast-mode-runtime'
 
 // The settings shell pads every row 9px; 42px inside makes the 60px row of a tool list.
 const ROW_BODY = 'flex min-h-[42px] w-full items-center gap-3'
@@ -38,21 +40,22 @@ export function McpStatusLine({
   line: string | null
   status: McpRowStatus | null
 }): React.JSX.Element {
+  const redactText = useBroadcastTextRedactor()
   const dot = status ? MCP_STATUS_DOT[status.tone] : null
   const shownLine = status?.replacesLine ? null : line
   return (
     <span className="flex min-w-0 items-center gap-1.5 text-xs leading-4 text-muted-foreground">
       {shownLine ? (
-        <span className="min-w-0 truncate" title={shownLine}>
-          {shownLine}
+        <span className="min-w-0 truncate" title={redactText(shownLine)}>
+          <BroadcastRedactedText text={shownLine} />
         </span>
       ) : null}
       {shownLine && status ? <span aria-hidden>·</span> : null}
       {status ? (
         <span className="flex min-w-0 shrink-0 items-center gap-1.5">
           {dot ? <span aria-hidden className={cn('size-1.5 shrink-0 rounded-full', dot)} /> : null}
-          <span className="truncate" title={status.label}>
-            {status.label}
+          <span className="truncate" title={redactText(status.label)}>
+            <BroadcastRedactedText text={status.label} />
           </span>
         </span>
       ) : null}
@@ -81,6 +84,7 @@ export function McpServerListRow({
   onEnterKey?: () => void
 }): React.JSX.Element {
   const t = useTranslate()
+  const redactText = useBroadcastTextRedactor()
   const title = mcpServerTitle(name)
   const action = onSignIn
     ? { label: t('settings.mcpServers.signIn', 'Sign in'), onClick: onSignIn }
@@ -92,8 +96,8 @@ export function McpServerListRow({
       <button type="button" onClick={onOpen} className={cn(ROW, 'min-w-0 flex-1')}>
         <BotToolLogo name={name} detail={detail} />
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-sm leading-5 font-medium" title={title}>
-            {title}
+          <span className="block truncate text-sm leading-5 font-medium" title={redactText(title)}>
+            <BroadcastRedactedText text={title} />
           </span>
           <McpStatusLine line={line} status={status} />
         </span>

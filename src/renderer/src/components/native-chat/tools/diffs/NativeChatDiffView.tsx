@@ -1,5 +1,6 @@
 import { cn } from '@/lib/class-names'
 import type { NativeChatDiffLine as DiffLine } from '../../../../../../shared/native-chat/tools/native-chat-diff'
+import { BroadcastRedactedText } from '@/components/broadcast-mode/BroadcastRedactedText'
 
 export function NativeChatDiffView({ lines }: { lines: DiffLine[] }): React.JSX.Element {
   return (
@@ -19,7 +20,7 @@ export function NativeChatDiffView({ lines }: { lines: DiffLine[] }): React.JSX.
           )}
         >
           {line.kind === 'add' ? '+' : line.kind === 'del' ? '-' : ' '}
-          {line.text}
+          <BroadcastRedactedText text={line.text} />
         </div>
       ))}
     </div>

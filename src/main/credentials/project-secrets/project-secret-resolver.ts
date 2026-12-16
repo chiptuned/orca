@@ -71,6 +71,22 @@ export class ProjectSecretResolver {
     return `${this.globalGeneration}:${this.projectGenerations.get(projectId) ?? 0}`
   }
 
+  /** Reads unexpired resolved secrets already in memory without invoking external CLIs. */
+  getCachedResolvedSecretValues(now = (this.deps.now ?? Date.now)()): string[] {
+    const values: string[] = []
+    for (const entry of this.cache.values()) {
+      if (entry.expiresAt <= now) {
+        continue
+      }
+      for (const secret of Object.values(entry.result.resolvedEnv)) {
+        if (secret) {
+          values.push(secret)
+        }
+      }
+    }
+    return values
+  }
+
   invalidate(projectId?: string): void {
     if (!projectId) {
       this.globalGeneration += 1

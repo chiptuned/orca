@@ -19,6 +19,7 @@ import {
   useBrowserPasswordPageState
 } from './browser-password-page-store'
 import { useGuestEscape } from '../host-guest/input/use-guest-escape'
+import { useBroadcastModeSettings } from '@/components/broadcast-mode/broadcast-mode-runtime'
 
 function hostOf(origin: string): string {
   try {
@@ -61,6 +62,7 @@ export function BrowserPasswordFillDropdown({
   containerRef: RefObject<HTMLDivElement | null>
   webviewRef: MutableRefObject<Electron.WebviewTag | null>
 }): React.JSX.Element | null {
+  const broadcastSettings = useBroadcastModeSettings()
   const { focusedField, focusedFieldShownAt } = useBrowserPasswordPageState(browserPageId)
   useEffect(() => {
     if (!isActive && focusedField) {
@@ -71,7 +73,12 @@ export function BrowserPasswordFillDropdown({
   useGuestEscape(browserPageId, isActive && Boolean(focusedField?.suggestions.length), () =>
     clearBrowserPasswordFocusedField(browserPageId)
   )
-  if (!isActive || !focusedField || focusedField.suggestions.length === 0) {
+  if (
+    broadcastSettings.enabled ||
+    !isActive ||
+    !focusedField ||
+    focusedField.suggestions.length === 0
+  ) {
     return null
   }
   const style = anchorStyle(focusedField, containerRef.current, webviewRef.current)

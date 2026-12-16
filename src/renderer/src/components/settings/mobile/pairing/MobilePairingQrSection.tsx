@@ -1,9 +1,11 @@
-import { useCallback, useEffect, useRef } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Check, CircleAlert, Copy, Maximize2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '../../../ui/button'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../../../ui/dialog'
 import { useTranslate } from '@/i18n/use-translate'
+import { BroadcastHiddenBlock } from '@/components/broadcast-mode/BroadcastHiddenBlock'
+import { useBroadcastModeSettings } from '@/components/broadcast-mode/broadcast-mode-runtime'
 
 type MobilePairingQrSectionProps = {
   qrDataUrl: string | null
@@ -33,6 +35,16 @@ export function MobilePairingQrSection({
   onClearCodeCopiedTimer
 }: MobilePairingQrSectionProps): React.JSX.Element | null {
   const t = useTranslate()
+  const broadcastSettings = useBroadcastModeSettings()
+  const [revealedForSession, setRevealedForSession] = useState(false)
+
+  useEffect(() => {
+    if (!broadcastSettings.enabled) {
+      setRevealedForSession(false)
+    }
+  }, [broadcastSettings.enabled])
+
+  const shielded = broadcastSettings.enabled && !revealedForSession
   const renderedQrSize = qrSize ?? 192
   const enlargedQrSize = qrSize == null ? 288 : qrSize * 2
   const pairingCodeButtonMountedRef = useRef(false)
@@ -92,6 +104,21 @@ export function MobilePairingQrSection({
 
   if (!qrDataUrl && !pairingUrl) {
     return null
+  }
+
+  if (shielded) {
+    return (
+      <BroadcastHiddenBlock
+        label={t('broadcastMode.mobileQr.hidden', 'Mobile pairing code hidden in Broadcast Mode')}
+        description={t(
+          'broadcastMode.mobileQr.description',
+          'Anyone watching your screen could scan this QR code or copy the pairing token to connect a device.'
+        )}
+        canReveal
+        onRevealOnce={() => setRevealedForSession(true)}
+        className="rounded-lg border border-border/60"
+      />
+    )
   }
 
   return (

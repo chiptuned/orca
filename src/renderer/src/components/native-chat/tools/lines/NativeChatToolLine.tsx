@@ -28,6 +28,8 @@ import {
 import { NativeChatExpandable } from '../../messages/disclosure/NativeChatExpandable'
 import { useNativeChatDisclosure } from '../../messages/disclosure/native-chat-disclosure-store'
 import { NativeChatToolOutput } from './NativeChatToolOutput'
+import { BroadcastRedactedText } from '@/components/broadcast-mode/BroadcastRedactedText'
+import { useBroadcastTextRedactor } from '@/components/broadcast-mode/broadcast-mode-runtime'
 
 const TARGET_CLASS =
   'min-w-0 truncate text-chat-foreground transition-colors group-hover/tool-line:text-chat-foreground-strong'
@@ -63,7 +65,7 @@ function ToolLineDetail({
           {commandLanguage ? (
             <NativeChatHighlightedCode code={fullCommand} language={commandLanguage} />
           ) : (
-            fullCommand
+            <BroadcastRedactedText text={fullCommand} />
           )}
         </pre>
       ) : null}
@@ -85,6 +87,7 @@ export function NativeChatToolLine({
   disclosureKey?: string
 }): React.JSX.Element | null {
   const t = useTranslate()
+  const redactText = useBroadcastTextRedactor()
   const { open: expanded, setOpen: setExpanded } = useNativeChatDisclosure(disclosureKey, false)
 
   const view = useMemo(
@@ -159,8 +162,8 @@ export function NativeChatToolLine({
               className={TARGET_CLASS}
             />
           ) : (label?.target ?? resultPreview) ? (
-            <span className={TARGET_CLASS} title={label?.title ?? resultPreview}>
-              {label?.target ?? resultPreview}
+            <span className={TARGET_CLASS} title={redactText(label?.title ?? resultPreview ?? '')}>
+              <BroadcastRedactedText text={label?.target ?? resultPreview ?? ''} />
             </span>
           ) : null}
           {isCall ? <NativeChatCommandMetadata block={block} /> : null}

@@ -15,6 +15,12 @@ import { createNativeChatVisualHeightGovernor } from '../../../../../../shared/n
 import type { ReaderGesture } from '../../viewport/scroll/native-chat-autoscroll'
 import { useNativeChatVisualTheme } from './use-native-chat-visual-theme'
 import { useWebviewDragPassthroughActive } from '../../../browser-pane/host-guest/drag/use-webview-drag-passthrough-active'
+import {
+  redactBroadcastTextForSnapshot,
+  useBroadcastModeSettings,
+  useBroadcastSnapshot
+} from '@/components/broadcast-mode/broadcast-mode-runtime'
+import { redactHtmlVisualForBroadcast } from './native-chat-visual-broadcast-mask'
 
 /** Height reserved before a visual reports its own, so the reply below does not jump far. */
 export const NATIVE_CHAT_VISUAL_RESERVED_HEIGHT = 160
@@ -81,18 +87,26 @@ export function NativeChatVisualFrame({
   }, [allowExternalOrigins, visual.staticLinks])
 
   // Built once per revision: the theme at build time paints first, later themes arrive by message.
+  const broadcastSettings = useBroadcastModeSettings()
+  const broadcastSnapshot = useBroadcastSnapshot()
+  const activeBroadcastSnapshot = broadcastSettings.enabled ? broadcastSnapshot : null
   const built = useMemo(() => {
     const channel = newNativeChatVisualChannel()
+    const htmlForFrame = activeBroadcastSnapshot
+      ? redactHtmlVisualForBroadcast(visual.html, (text) =>
+          redactBroadcastTextForSnapshot(activeBroadcastSnapshot, text)
+        )
+      : visual.html
     return {
       channel,
       srcDoc: buildNativeChatVisualDocument({
-        html: visual.html,
+        html: htmlForFrame,
         channel,
         theme: themeRef.current,
         allowExternalOrigins
       })
     }
-  }, [allowExternalOrigins, visual.html])
+  }, [activeBroadcastSnapshot, allowExternalOrigins, visual.html])
 
   // Attach before paint so an early postMessage from srcDoc cannot land before the listener exists.
   useLayoutEffect(() => {

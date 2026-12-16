@@ -9,6 +9,7 @@ import { HostSectionHeaderMenu } from './HostSectionHeaderMenu'
 import { stopRepoHeaderMenuEvent } from './header-event-guards'
 import { getHostHeaderDetail } from './host-header-detail'
 import { getVmStateLabel, VmStateIcon } from '../../workspace-card/surface/WorktreeCardVmStateBadge'
+import { BroadcastRedactedText } from '@/components/broadcast-mode/BroadcastRedactedText'
 
 function SectionMetricsBadge({ count }: { count: number }): React.JSX.Element {
   const t = useTranslate()
@@ -147,7 +148,7 @@ export function HostSectionHeader({
               isDisconnected || isSuspended ? 'text-muted-foreground' : 'text-foreground'
             )}
           >
-            {translateHostDisplayLabel(row)}
+            <BroadcastRedactedText text={translateHostDisplayLabel(row)} />
           </span>
           {detail ? (
             <span
@@ -156,7 +157,7 @@ export function HostSectionHeader({
                 detail.isWarning ? 'text-destructive' : 'text-muted-foreground/70'
               )}
             >
-              {detail.text}
+              <BroadcastRedactedText text={detail.text} />
             </span>
           ) : null}
           <SectionMetricsBadge count={row.count} />

@@ -4,6 +4,7 @@ import { Check, Copy } from 'lucide-react'
 import { cn } from '@/lib/class-names'
 import { useTranslate } from '@/i18n/use-translate'
 import { toCodeClipboardText } from '@/lib/clipboard/clipboard-line-endings'
+import { redactBroadcastTextForCopy } from '@/components/broadcast-mode/broadcast-mode-runtime'
 
 /** Use Electron clipboard IPC for reliable copying in renderer contexts; show inline success without a toast. */
 export function NativeChatCopyButton({
@@ -34,7 +35,10 @@ export function NativeChatCopyButton({
 
   const handleCopy = useCallback(async () => {
     try {
-      await window.api.ui.writeClipboardText(platformLineEndings ? toCodeClipboardText(text) : text)
+      const prepared = await redactBroadcastTextForCopy(text)
+      await window.api.ui.writeClipboardText(
+        platformLineEndings ? toCodeClipboardText(prepared) : prepared
+      )
       setCopied(true)
       if (resetTimerRef.current !== null) {
         window.clearTimeout(resetTimerRef.current)

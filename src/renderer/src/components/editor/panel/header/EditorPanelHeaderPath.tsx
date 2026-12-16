@@ -19,6 +19,8 @@ import { useEditorHeaderFileRename } from './editor-header-file-rename'
 import { getEditorHeaderCopyState } from './editor-header'
 import { splitPathForDisplay } from './editor-path-display'
 import { EditorFileLocationMenuItems } from './EditorFileLocationMenuItems'
+import { BroadcastRedactedText } from '@/components/broadcast-mode/BroadcastRedactedText'
+import { useBroadcastTextRedactor } from '@/components/broadcast-mode/broadcast-mode-runtime'
 
 type EditorPanelHeaderPathProps = {
   activeFile: OpenFile
@@ -36,6 +38,7 @@ export function EditorPanelHeaderPath({
   onOpenMarkdownPreview
 }: EditorPanelHeaderPathProps): React.JSX.Element {
   const t = useTranslate()
+  const redactText = useBroadcastTextRedactor()
   const [pathMenuOpen, setPathMenuOpen] = useState(false)
   const [pathMenuPoint, setPathMenuPoint] = useState({ x: 0, y: 0 })
   const skipMenuFocusRestoreRef = useRef(false)
@@ -115,10 +118,14 @@ export function EditorPanelHeaderPath({
             className={`editor-header-path${canCopyHeaderPath ? '' : ' editor-header-path--static'}`}
             onClick={canCopyHeaderPath ? onCopyPath : undefined}
             disabled={!canCopyHeaderPath}
-            title={headerCopyState.pathTitle}
+            title={redactText(headerCopyState.pathTitle ?? '')}
           >
-            <span className="editor-header-path-prefix">{displayPath.prefix}</span>
-            <span className="editor-header-path-file">{displayPath.fileName}</span>
+            <span className="editor-header-path-prefix">
+              <BroadcastRedactedText text={displayPath.prefix} />
+            </span>
+            <span className="editor-header-path-file">
+              <BroadcastRedactedText text={displayPath.fileName} />
+            </span>
           </button>
         )}
         {/* Unmount opacity-hidden toast while renaming or it reserves ~100px for an impossible message. */}

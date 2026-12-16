@@ -15,6 +15,8 @@ import {
 import { SettingsBadge } from '../../form-controls/SettingsFormControls'
 import { ProjectKeyValueRow } from './ProjectKeyValueRow'
 import { AwsBrandIcon, OnePasswordBrandIcon } from './SecretProviderIcons'
+import { BroadcastRedactedText } from '@/components/broadcast-mode/BroadcastRedactedText'
+import { useBroadcastModeSettings } from '@/components/broadcast-mode/broadcast-mode-runtime'
 
 type ProjectSecretRowProps = {
   name: string
@@ -46,6 +48,7 @@ export function ProjectSecretRow({
   onRemoveSecret
 }: ProjectSecretRowProps): React.JSX.Element {
   const t = useTranslate()
+  const broadcastSettings = useBroadcastModeSettings()
 
   const sourceCell = (() => {
     if (!summary) {
@@ -74,7 +77,7 @@ export function ProjectSecretRow({
       return (
         <span
           className="flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground"
-          title={refText || undefined}
+          title={broadcastSettings.enabled ? undefined : refText || undefined}
         >
           <Terminal className="size-3.5 shrink-0 opacity-70" />
           <span className="truncate">
@@ -82,7 +85,9 @@ export function ProjectSecretRow({
             {refText ? (
               <>
                 {' · '}
-                <span className="font-mono">{refText}</span>
+                <span className="font-mono">
+                  <BroadcastRedactedText text={refText} />
+                </span>
               </>
             ) : null}
           </span>
@@ -98,7 +103,7 @@ export function ProjectSecretRow({
     return (
       <span
         className="flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground"
-        title={refText || undefined}
+        title={broadcastSettings.enabled ? undefined : refText || undefined}
       >
         {isAws ? (
           <AwsBrandIcon className="h-3.5 w-5 opacity-85" />
@@ -110,7 +115,9 @@ export function ProjectSecretRow({
           {refText ? (
             <>
               {' · '}
-              <span className="font-mono">{refText}</span>
+              <span className="font-mono">
+                <BroadcastRedactedText text={refText} />
+              </span>
             </>
           ) : null}
         </span>

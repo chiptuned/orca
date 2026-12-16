@@ -1,6 +1,7 @@
 import type { Terminal } from '@xterm/xterm'
 import { copySelectedTextFromUserInput } from '@/lib/clipboard/copy-selected-text-from-user-input'
 import { readTerminalClipboardSelection } from './terminal-clipboard-selection-text'
+import { redactBroadcastTextForCopy } from '@/components/broadcast-mode/broadcast-mode-runtime'
 
 type TerminalSelectionCopyOptions = {
   terminal: Pick<Terminal, 'getSelection' | 'clearSelection'>
@@ -19,7 +20,8 @@ export async function copyTerminalSelection({
     return false
   }
 
-  await writeClipboardText(selection)
+  const sanitized = await redactBroadcastTextForCopy(selection)
+  await writeClipboardText(sanitized)
   // Keep failed-copy text selected for retry.
   if (clearSelectionOnSuccess) {
     terminal.clearSelection()

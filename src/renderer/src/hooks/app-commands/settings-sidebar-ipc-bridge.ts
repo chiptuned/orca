@@ -17,6 +17,7 @@ import { showWorkspaceListThen } from '../../components/app-rail/app-rail-naviga
 import { openPluginInstallLink } from '../../store/plugins/navigation/plugin-preview-request'
 import { emitProviderAccountOrderChanged } from '@/lib/provider-account-order-window-event'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../../shared/execution-host/execution-host'
+import { normalizeBroadcastModeSettings } from '../../../../shared/broadcast-mode/broadcast-mode-types'
 import { registerMobilePairingIpcBridge } from '@/components/settings/mobile/pairing/mobile-qr-auto-generate'
 
 export function openSettingsFromShortcut(): void {
@@ -59,6 +60,14 @@ export function toggleWorktreePaletteFromShortcut(options?: { openOnly?: boolean
 
 export function toggleFloatingTerminalFromShortcut(): void {
   window.dispatchEvent(new CustomEvent(TOGGLE_FLOATING_TERMINAL_EVENT))
+}
+
+export function toggleBroadcastModeFromShortcut(): void {
+  const store = useAppStore.getState()
+  const current = normalizeBroadcastModeSettings(store.settings?.broadcastMode)
+  void store.updateSettings({
+    broadcastMode: { ...current, enabled: !current.enabled }
+  })
 }
 
 export function registerSettingsAndSidebarIpcBridge(unsubs: (() => void)[]): void {
@@ -223,6 +232,7 @@ export function registerSettingsAndSidebarIpcBridge(unsubs: (() => void)[]): voi
   unsubs.push(window.api.ui.onToggleRightSidebar(toggleRightSidebarFromShortcut))
   unsubs.push(window.api.ui.onToggleWorktreePalette(toggleWorktreePaletteFromShortcut))
   unsubs.push(window.api.ui.onToggleFloatingTerminal(toggleFloatingTerminalFromShortcut))
+  unsubs.push(window.api.ui.onToggleBroadcastMode(toggleBroadcastModeFromShortcut))
 
   if (window.api.ui.onTerminalShortcutCaptured) {
     unsubs.push(

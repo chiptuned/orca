@@ -23,13 +23,14 @@ import { useBrowserAddressBarEscape } from './use-browser-address-bar-escape'
 import { useBrowserAddressBarSuggestionPreview } from './use-browser-address-bar-suggestion-preview'
 import { useRemoveSuggestionRow } from './use-browser-address-bar-row-removal'
 import { useBrowserAddressBarKeyDown } from './use-browser-address-bar-keydown'
+import { useBroadcastMatcher } from '@/components/broadcast-mode/broadcast-mode-runtime'
 import type { BrowserAddressBarEditSessionBinding } from './use-browser-address-bar-edit-session'
 import BrowserAddressBarSuggestionList from './BrowserAddressBarSuggestionList'
 import { BrowserLoadProgress } from './browser-load-progress'
 import { toDisplayUrl } from '../../describe-page/browser-page-url-display'
 import BrowserHistoryDialog from '../../history/BrowserHistoryDialog'
 import { clearTimerRef, useClearTimersOnFormUnmount } from './use-browser-address-bar-close-timers'
-import { splitUnfocusedBrowserAddress } from './browser-address-display'
+import { getDisplayBrowserAddress } from './browser-address-display'
 
 type BrowserAddressBarProps = {
   /** The page this bar edits; its worktree's other open pages are offered as "Switch to tab". */
@@ -279,7 +280,12 @@ export default function BrowserAddressBar({
     'auto.components.browser.pane.browser.address.bar.placeholder',
     'Search or enter URL'
   )
-  const unfocusedAddress = !focused && !open ? splitUnfocusedBrowserAddress(value) : null
+  const broadcastMatcher = useBroadcastMatcher()
+  const { displayedValue, unfocusedAddress } = getDisplayBrowserAddress(
+    value,
+    focused || open,
+    broadcastMatcher
+  )
 
   return (
     // Keep the globe clickable when squeezed and stretch to the toolbar’s fixed slot height.
@@ -332,7 +338,7 @@ export default function BrowserAddressBar({
               >
                 <Input
                   ref={inputRef}
-                  value={value}
+                  value={focused || open ? value : displayedValue}
                   placeholder={addressBarLabel}
                   aria-label={addressBarLabel}
                   onFocus={handleFocus}

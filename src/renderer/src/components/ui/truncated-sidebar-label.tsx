@@ -2,6 +2,7 @@ import React, { useCallback, useLayoutEffect, useState } from 'react'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { cn } from '@/lib/class-names'
 import { observeElementResize } from '@/lib/dom/shared-resize-observer'
+import { BroadcastRedactedText } from '@/components/broadcast-mode/BroadcastRedactedText'
 
 export function isSidebarLabelTruncated(
   element: Pick<HTMLElement, 'clientWidth' | 'scrollWidth'> &
@@ -94,7 +95,7 @@ export function TruncatedSidebarLabel({
 
   const label = (
     <span ref={handleRef} className={cn(VARIANT_CLASS_NAMES[variant], className)}>
-      {text}
+      <BroadcastRedactedText text={text} />
     </span>
   )
 
@@ -110,7 +111,7 @@ export function TruncatedSidebarLabel({
         sideOffset={tooltipSideOffset}
         className="max-w-80 whitespace-normal break-all text-left"
       >
-        {text}
+        <BroadcastRedactedText text={text} />
       </TooltipContent>
     </Tooltip>
   )

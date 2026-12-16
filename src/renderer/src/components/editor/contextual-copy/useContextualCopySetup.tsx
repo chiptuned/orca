@@ -2,6 +2,7 @@ import React, { useRef, useState, useCallback } from 'react'
 import type { editor } from 'monaco-editor'
 import { setupContextualCopy } from './setup-contextual-copy'
 import { useTranslate } from '@/i18n/use-translate'
+import { installMonacoBroadcastMask } from '../monaco/monaco-broadcast-decorations'
 
 export function useContextualCopySetup() {
   const t = useTranslate()
@@ -25,6 +26,10 @@ export function useContextualCopySetup() {
         setCopyToast,
         propsRef,
         copyToastTimeoutRef
+      })
+      const uninstallBroadcastMask = installMonacoBroadcastMask(editorInstance)
+      editorInstance.onDidDispose(() => {
+        uninstallBroadcastMask()
       })
     },
     []

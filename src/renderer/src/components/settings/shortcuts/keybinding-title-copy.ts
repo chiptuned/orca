@@ -170,7 +170,9 @@ const STATIC_TITLE_COPY = {
     translate(
       'keybindings.title.terminalSwitchInputSource',
       'Switch input source / language (native)'
-    )
+    ),
+  'view.toggleBroadcastMode': () =>
+    translate('keybindings.title.viewToggleBroadcastMode', 'Toggle Broadcast Mode')
 } satisfies Record<StaticKeybindingActionId, () => string>
 
 const GROUP_COPY = {
