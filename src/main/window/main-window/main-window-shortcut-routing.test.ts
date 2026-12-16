@@ -57,3 +57,34 @@ it('still opens the palette on Ctrl+K outside a Markdown editor', () => {
   expect(preventDefault).toHaveBeenCalled()
   expect(send).toHaveBeenCalledWith('ui:toggleWorktreePalette')
 })
+
+it('intercepts Ctrl+Alt+Shift+M for Broadcast Mode before renderer or guest handlers', () => {
+  const mainWindow = new BrowserWindow()
+  const focus: MainWindowFocusLifecycle = {
+    dispose: () => {},
+    isFloatingPanelFocused: () => false,
+    isFloatingTerminalInputFocused: () => false,
+    isMarkdownEditorFocused: () => false,
+    isRendererProcessGone: () => false,
+    isShortcutRecorderFocused: () => false,
+    isTerminalInputFocused: () => true,
+    notifySystemResume: () => {}
+  }
+  installMainWindowShortcutRouting({ focus, mainWindow, nativeSettings: null })
+  const preventDefault = vi.fn()
+  mainWindow.webContents.emit(
+    'before-input-event',
+    { preventDefault },
+    {
+      type: 'keyDown',
+      key: 'M',
+      code: 'KeyM',
+      control: true,
+      meta: false,
+      alt: true,
+      shift: true
+    }
+  )
+  expect(preventDefault).toHaveBeenCalled()
+  expect(vi.mocked(mainWindow.webContents.send)).toHaveBeenCalledWith('ui:toggleBroadcastMode')
+})

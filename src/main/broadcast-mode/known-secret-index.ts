@@ -1,12 +1,23 @@
+import { readFile } from 'node:fs/promises'
 import { collectLiteralTermSpans } from '../../shared/broadcast-mode/broadcast-patterns'
 import type { RedactionSpan } from '../../shared/broadcast-mode/broadcast-mode-types'
 import { getSecretStore, hasSecretStore } from '../../shared/secure-storage/secret-store'
-import { botToolCredentialsReader } from '../bots/bot-tool-credentials'
+import { parseStoredFile, type Stored } from '../bots/bot-tool-credential-envelope'
+import { botToolCredentialsPath } from '../bots/bot-tool-credentials'
 import { getHostProjectSecretBindingStore } from '../credentials/project-secrets/host-project-secret-binding-store'
 import { readHostEntries } from '../mcp-servers/mcp-host-list'
 import { mcpHostListFolder } from '../mcp-servers/mcp-host-list-folder'
 
 const MIN_KNOWN_SECRET_LENGTH = 6
+
+async function readStoredBotToolCredentials(folder: string): Promise<Stored> {
+  try {
+    const rawText = await readFile(botToolCredentialsPath(folder), 'utf8')
+    return parseStoredFile(folder, rawText).stored
+  } catch {
+    return {}
+  }
+}
 
 async function loadMcpCredentialSecrets(): Promise<string[]> {
   if (!hasSecretStore() || !getSecretStore().isEncryptionAvailable()) {
@@ -16,7 +27,7 @@ async function loadMcpCredentialSecrets(): Promise<string[]> {
   try {
     const folder = mcpHostListFolder()
     const { entries } = await readHostEntries(folder)
-    const reader = botToolCredentialsReader(folder)
+    let storedPromise: Promise<Stored> | null = null
     for (const { server } of entries) {
       if ('url' in server) {
         for (const val of Object.values(server.headers ?? {})) {
@@ -25,9 +36,13 @@ async function loadMcpCredentialSecrets(): Promise<string[]> {
           }
         }
         if (server.credential) {
-          const credential = reader.credential(server.credential)
-          if (credential) {
-            for (const val of Object.values(credential.headers)) {
+          storedPromise ??= readStoredBotToolCredentials(folder)
+          const stored = await storedPromise
+          const entry = Object.hasOwn(stored, server.credential)
+            ? stored[server.credential]?.entry
+            : null
+          if (entry && entry.kind !== 'oauth') {
+            for (const val of Object.values(entry.headers)) {
               if (val) {
                 values.push(val)
               }

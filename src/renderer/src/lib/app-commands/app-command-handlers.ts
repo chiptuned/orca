@@ -244,7 +244,16 @@ export function createAppCommandHandlers(
         })
       }
     ],
-    ['workspace.openBoard', createWorkspaceBoardShortcutHandler({ activeView, claim })],
+    [
+      'workspace.openBoard',
+      createWorkspaceBoardShortcutHandler({
+        activeView,
+        claim,
+        getSettings: () => useAppStore.getState().settings,
+        openSidebar: () => useAppStore.getState().setSidebarOpen(true),
+        showWorkspaceList: (after) => showWorkspaceListThen(useAppStore, after)
+      })
+    ],
     [
       'view.tasks',
       () => {
